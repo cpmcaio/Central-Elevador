@@ -1,0 +1,10 @@
+# Compilados
+bin/
+*.class
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/

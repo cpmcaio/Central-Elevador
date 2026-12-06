@@ -3,7 +3,7 @@
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": ["lib/**/*.jar"],
     "code-runner.executorMap": {
-        "java": "cd $workspaceRoot && javac -d bin src/*.java && java -cp bin $fileNameWithoutExt"
+        "java": "cd $workspaceRoot && javac -d bin -sourcepath src src/Main.java && java -cp bin $fileNameWithoutExt"
     },
     "code-runner.runInTerminal": true
 }

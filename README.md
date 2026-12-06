@@ -8,6 +8,10 @@ Repositório dedicado ao projeto final da disciplina de Padrões de Projeto
 Central-Elevador/
 ├── .vscode/settings.json
 ├── src/
+│   ├── Main.java
+│   └── state/
+│       ├── elevador/       # ElevadorState, SubidaState, DescidaState, ParadoState
+│       └── porta/          # PortaState, AbertoState, FechadoState
 └── bin/
 ```
 
@@ -18,7 +22,7 @@ Central-Elevador/
 Requer o JDK instalado.
 
 ```
-javac -d bin src/*.java
+javac -d bin -sourcepath src src/Main.java
 java -cp bin Main
 ```
 

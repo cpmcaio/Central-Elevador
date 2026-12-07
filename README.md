@@ -6,13 +6,16 @@ Repositório dedicado ao projeto final da disciplina de Padrões de Projeto
 
 ```
 Central-Elevador/
-├── .vscode/settings.json
-├── src/
+├── .vscode/settings.json   # configuração do VS Code
+├── src/                    # código-fonte
 │   ├── Main.java
-│   └── state/
-│       ├── elevador/       # ElevadorState, SubidaState, DescidaState, ParadoState
-│       └── porta/          # PortaState, AbertoState, FechadoState
-└── bin/
+│   ├── state/              # padrão State
+│   │   ├── ElevadorState   # Subindo, Descendo, Parado
+│   │   └── PortaState      # Aberta, Fechada
+│   └── observer/           # padrão Observer
+│       ├── ObserverElevador
+│       └── Painel
+└── bin/                    # classes compiladas
 ```
 
 ## Como rodar

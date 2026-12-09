@@ -1,4 +1,4 @@
-package domain;
+package domain.elevador;
 
 public enum StatusElevador {
     SUBINDO("Subindo"),

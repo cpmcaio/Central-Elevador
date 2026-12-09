@@ -6,17 +6,33 @@ Repositório dedicado ao projeto final da disciplina de Padrões de Projeto
 
 ```
 Central-Elevador/
-├── .vscode/settings.json   # configuração do VS Code
-├── src/                    # código-fonte
-│   ├── Main.java
-│   ├── state/              # padrão State
-│   │   ├── ElevadorState   # Subindo, Descendo, Parado
-│   │   └── PortaState      # Aberta, Fechada
-│   └── observer/           # padrão Observer
-│       ├── ElevadorObserver
-│       └── Painel
-└── bin/                    # classes compiladas
+├── .vscode/settings.json        # configuração do VS Code
+├── src/                         # código-fonte
+│   ├── app/
+│   │   └── Main
+│   ├── domain/
+│   │   └── elevador/
+│   │       ├── StatusElevador   # SUBINDO, DESCENDO, PARADO
+│   │       ├── StatusPorta      # ABERTA, FECHADA
+│   │       ├── state/           # padrão State
+│   │       │   ├── ElevadorState
+│   │       │   └── Parado, Subindo, Descendo
+│   │       └── observer/        # padrão Observer (contrato)
+│   │           └── ElevadorObserver
+│   └── ui/
+│       └── console/
+│           └── Painel           # observer concreto
+└── bin/                         # classes compiladas
 ```
+
+### Onde estão os padrões
+
+| Padrão | Local |
+|---|---|
+| State | `domain/elevador/state` |
+| Observer | contrato em `domain/elevador/observer`, implementação em `ui/console/Painel` |
+
+Regra de dependência: `app → ui → domain`, e o `domain` não conhece `ui`.
 
 ## Como rodar
 
@@ -25,15 +41,15 @@ Central-Elevador/
 Requer o JDK instalado.
 
 ```
-javac -d bin -sourcepath src src/Main.java
-java -cp bin Main
+javac -d bin -sourcepath src src/app/Main.java
+java -cp bin app.Main
 ```
 
 ### VS Code
 
 1. Instale o *Extension Pack for Java*.
 2. Abra a pasta do projeto. O `.vscode/settings.json` já define `src` como código-fonte e `bin` como saída.
-3. Abra `src/Main.java` e clique em **Run** acima do método `main`.
+3. Abra `src/app/Main.java` e clique em **Run** acima do método `main`.
 
 ### Eclipse
 

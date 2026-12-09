@@ -1,6 +1,6 @@
-package patterns.state;
+package domain.elevador.state;
 
-import domain.StatusElevador;
+import domain.elevador.StatusElevador;
 
 public class Descendo extends ElevadorState{
 

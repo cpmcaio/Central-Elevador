@@ -5,13 +5,13 @@ public enum StatusElevador {
     DESCENDO("Descendo"),
     PARADO("Atual");
     
-    private final String status;
+    private final String rotulo;
 
-    StatusElevador(String status){
-        this.status = status;
+    StatusElevador(String rotulo){
+        this.rotulo = rotulo;
     }
 
-    public String getStatus(){
-        return status;
+    public String getRotulo(){
+        return rotulo;
     }
 }

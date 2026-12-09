@@ -13,7 +13,7 @@ Central-Elevador/
 │   │   ├── ElevadorState   # Subindo, Descendo, Parado
 │   │   └── PortaState      # Aberta, Fechada
 │   └── observer/           # padrão Observer
-│       ├── ObserverElevador
+│       ├── ElevadorObserver
 │       └── Painel
 └── bin/                    # classes compiladas
 ```

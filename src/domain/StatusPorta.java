@@ -4,13 +4,13 @@ public enum StatusPorta {
     ABERTA("Aberta"),
     FECHADA("Fechada");
 
-    private final String status;
+    private final String rotulo;
 
-    StatusPorta(String status){
-        this.status = status;
+    StatusPorta(String rotulo){
+        this.rotulo = rotulo;
     }
 
-    public String getStatus(){
-        return this.status;
+    public String getRotulo(){
+        return this.rotulo;
     }
 }

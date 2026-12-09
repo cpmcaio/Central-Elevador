@@ -14,25 +14,18 @@ Central-Elevador/
 │   │   └── elevador/
 │   │       ├── StatusElevador   # SUBINDO, DESCENDO, PARADO
 │   │       ├── StatusPorta      # ABERTA, FECHADA
+│   │       ├── SituacaoElevador # record enviado aos observers
 │   │       ├── state/           # padrão State
 │   │       │   ├── ElevadorState
 │   │       │   └── Parado, Subindo, Descendo
-│   │       └── observer/        # padrão Observer (contrato)
+│   │       └── observer/        # padrão Observer
 │   │           └── ElevadorObserver
 │   └── ui/
 │       └── console/
+│           ├── Console          # exibir, limpar, pausar
 │           └── Painel           # observer concreto
 └── bin/                         # classes compiladas
 ```
-
-### Onde estão os padrões
-
-| Padrão | Local |
-|---|---|
-| State | `domain/elevador/state` |
-| Observer | contrato em `domain/elevador/observer`, implementação em `ui/console/Painel` |
-
-Regra de dependência: `app → ui → domain`, e o `domain` não conhece `ui`.
 
 ## Como rodar
 

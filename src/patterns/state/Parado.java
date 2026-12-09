@@ -1,6 +1,6 @@
 package patterns.state;
 
-import model.StatusElevador;
+import domain.StatusElevador;
 
 public class Parado extends ElevadorState{
 

@@ -1,2 +1,20 @@
 # RESPONSÁVEL: Igor — Memento (item p)
-TITULO;Item p — análise de demanda (TODO Igor)
+TITULO;Item p — análise de demanda: FCFS, SSTF e SCAN simulados sem mover o elevador
+NOVO_ELEVADOR
+# leva o elevador ao andar 5, como no cenário base do item m, e zera as métricas
+CABINE;5
+ATE_PARAR
+METRICAS
+# requisições na ordem de chegada do PDF (importa para o FCFS): 8, 3↑, 1, 7↓
+CABINE;8
+PAVIMENTO;3;SUBIR
+CABINE;1
+PAVIMENTO;7;DESCER
+# simula as três estratégias num gêmeo restaurado do mesmo Snapshot (esperado: 16, 10, 12 → SSTF)
+ANALISAR
+# o elevador real não se moveu durante a análise: 0 pavimentos
+METRICAS
+APLICAR_RECOMENDACAO
+ATE_PARAR
+# percurso real com a estratégia recomendada: 10 pavimentos
+METRICAS

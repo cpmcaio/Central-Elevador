@@ -21,24 +21,26 @@ central de incêndio. Os dados da simulação vêm de arquivos CSV.
 Requer **JDK 17 ou mais recente** no `PATH` (`javac -version` deve funcionar). Não usa bibliotecas externas
 nem Maven/Gradle.
 
-**Windows**
+**Windows:** dê dois cliques em `run.bat` ou rode no terminal:
 
 ```
 run.bat
 ```
 
-**Linux / macOS / Git Bash**
+**Linux / macOS / Git Bash:**
 
 ```
 ./run.sh
 ```
 
-**Manualmente** (na pasta do projeto)
+**Manualmente** (na pasta do projeto):
 
 ```
 javac -encoding UTF-8 -d bin -sourcepath src src/app/Main.java
 java -Dstdout.encoding=UTF-8 -cp bin app.Main
 ```
+
+No terminal do Windows, rode `chcp 65001` antes para os acentos aparecerem corretamente (o `run.bat` já faz isso).
 
 O programa lê `config.csv` e todos os arquivos de `cenarios/` em ordem alfabética.
 
@@ -75,7 +77,6 @@ Cada arquivo de `cenarios/` demonstra um grupo de requisitos (`acao;arg1;arg2`, 
 
 - Diagrama de classes: [docs/diagrama-de-classes.puml](docs/diagrama-de-classes.puml)
   ([SVG](docs/diagrama-de-classes.svg), [PNG](docs/diagrama-de-classes.png))
-- Divisão de arquivos por integrante: [docs/divisao.md](docs/divisao.md)
 
 ## Estrutura
 

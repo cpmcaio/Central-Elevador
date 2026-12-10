@@ -92,6 +92,9 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
     ALARME
     NORMALIZAR
     METRICAS
+    --
+    - argumentos : int
+    + getArgumentos() : int
   }
 }
 
@@ -104,7 +107,7 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     - botoesAndar : Map<Integer, Botao>
     - botaoAbrir : Botao
     - botaoFechar : Botao
-    + PainelCabine(botoesAndar : Map<Integer, Botao>, abrir : Botao, fechar : Botao)
+    + PainelCabine(botoesAndar : Map<Integer, Botao>, botaoAbrir : Botao, botaoFechar : Botao)
     + pressionarAndar(andar : int) : void
     + pressionarAbrir() : void
     + pressionarFechar() : void
@@ -113,7 +116,7 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     - andar : int
     - botaoSubir : Botao
     - botaoDescer : Botao
-    + BotoeiraPavimento(andar : int, subir : Botao, descer : Botao)
+    + BotoeiraPavimento(andar : int, botaoSubir : Botao, botaoDescer : Botao)
     + pressionarSubir() : void
     + pressionarDescer() : void
   }
@@ -129,25 +132,30 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
   class ChamarAndarCabineCommand <<ConcreteCommand>> {
     - central : CentralDeComando
     - andar : int
+    + ChamarAndarCabineCommand(central : CentralDeComando, andar : int)
     + executar() : void
   }
   class ChamadaPavimentoCommand <<ConcreteCommand>> {
     - central : CentralDeComando
     - andar : int
     - direcao : Direcao
+    + ChamadaPavimentoCommand(central : CentralDeComando, andar : int, direcao : Direcao)
     + executar() : void
   }
   class AbrirPortaCommand <<ConcreteCommand>> {
     - central : CentralDeComando
+    + AbrirPortaCommand(central : CentralDeComando)
     + executar() : void
   }
   class FecharPortaCommand <<ConcreteCommand>> {
     - central : CentralDeComando
+    + FecharPortaCommand(central : CentralDeComando)
     + executar() : void
   }
   class CentralDeComando <<Receiver>> {
     - elevador : Elevador
     - analisador : AnalisadorDeDemanda
+    + CentralDeComando(elevador : Elevador, analisador : AnalisadorDeDemanda)
     + registrarRequisicao(r : Requisicao) : boolean
     + abrirPorta() : boolean
     + fecharPorta() : boolean
@@ -159,16 +167,30 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
 }
 
 package "Exceções" as pExc #FBE9E7 {
-  class ElevadorException <<RuntimeException>>
-  class AndarInvalidoException
-  class BotaoInexistenteException
+  class ElevadorException <<RuntimeException>> {
+    + ElevadorException(mensagem : String)
+    + ElevadorException(mensagem : String, causa : Throwable)
+  }
+  class AndarInvalidoException {
+    + AndarInvalidoException(mensagem : String)
+  }
+  class BotaoInexistenteException {
+    + BotaoInexistenteException(mensagem : String)
+  }
   class ConfiguracaoInvalidaException {
     - linha : int
+    + ConfiguracaoInvalidaException(mensagem : String)
+    + ConfiguracaoInvalidaException(mensagem : String, linha : int)
+    + getLinha() : int
   }
   class CenarioInvalidoException {
     - linha : int
+    + CenarioInvalidoException(mensagem : String, linha : int)
+    + getLinha() : int
   }
-  class AnaliseIndisponivelException
+  class AnaliseIndisponivelException {
+    + AnaliseIndisponivelException(mensagem : String)
+  }
 }
 
 ' =====================================================================
@@ -181,6 +203,7 @@ package "Observer (i, j)" as pObserver #E8F5E9 {
   }
   class Painel <<ConcreteSubscriber>> {
     - console : Console
+    + Painel(console : Console)
     + atualizar(s : SituacaoElevador) : void
     - formatarRequisicoes(r : List<Requisicao>) : String
   }
@@ -267,10 +290,16 @@ package "Núcleo (a)" as pNucleo #ECEFF1 {
       DESCENDO
       PARADO
       EMERGENCIA
+      --
+      - rotulo : String
+      + getRotulo() : String
     }
     enum StatusPorta {
       ABERTA
       FECHADA
+      --
+      - rotulo : String
+      + getRotulo() : String
     }
     enum Direcao {
       SUBIR
@@ -314,7 +343,7 @@ package "Strategy (l, m, n)" as pStrategy #E3F2FD {
 package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
   abstract class ElevadorState <<State>> {
     # elevador : Elevador
-    # ElevadorState(e : Elevador)
+    # ElevadorState(elevador : Elevador)
     + {abstract} passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
@@ -325,7 +354,7 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
   }
   class Parado <<ConcreteState>> {
     - passosRestantes : int
-    + Parado(e : Elevador)
+    + Parado(elevador : Elevador)
     + passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
@@ -334,25 +363,25 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + obterStatus() : StatusElevador
   }
   abstract class EmMovimento {
-    # EmMovimento(e : Elevador)
+    # EmMovimento(elevador : Elevador)
     + passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
     # {abstract} direcao() : Direcao
   }
   class Subindo <<ConcreteState>> {
-    + Subindo(e : Elevador)
+    + Subindo(elevador : Elevador)
     # direcao() : Direcao
     + obterStatus() : StatusElevador
   }
   class Descendo <<ConcreteState>> {
-    + Descendo(e : Elevador)
+    + Descendo(elevador : Elevador)
     # direcao() : Direcao
     + obterStatus() : StatusElevador
   }
   class EmEmergencia <<ConcreteState>> {
     - destino : int
-    + EmEmergencia(e : Elevador)
+    + EmEmergencia(elevador : Elevador)
     + passo() : void
     + aceitarRequisicao(r : Requisicao) : boolean
     + aoEntrar() : void
@@ -372,6 +401,7 @@ package "Memento (item p — análise de demanda)" as pMemento #FCE4EC {
   class AnalisadorDeDemanda <<Caretaker>> {
     - estrategias : List<EstrategiaEscalonamento>
     - {static} LIMITE_PASSOS : int
+    + AnalisadorDeDemanda(estrategias : List<EstrategiaEscalonamento>)
     + analisar(real : Elevador) : List<ResultadoAnalise>
     + recomendar(r : List<ResultadoAnalise>) : ResultadoAnalise
     - simular(gemeo : Elevador, s : Snapshot, e : EstrategiaEscalonamento) : ResultadoAnalise
@@ -391,12 +421,14 @@ package "Adapter (integração com a central de incêndio)" as pAdapter #E0F7FA 
   }
   class ModuloIncendioAdapter <<Adapter>> {
     - modulo : ModuloIncendioFabricanteX
+    + ModuloIncendioAdapter(modulo : ModuloIncendioFabricanteX)
     + emAlarme() : boolean
     + andaresAfetados() : Set<Integer>
   }
   class ModuloIncendioFabricanteX <<Adaptee · equipamento externo>> {
     + {static} REG_STATUS : int = 40001
     + {static} REG_ZONAS : int = 40002
+    - registradores : Map<Integer, Integer>
     + lerRegistrador(endereco : int) : int
     + escreverRegistrador(endereco : int, valor : int) : void
   }

@@ -1,6 +1,8 @@
 // RESPONSÁVEL: Luís — State
 package domain.elevador;
 
+import java.util.Optional;
+
 /**
  * State — ConcreteState. Parado no andar, sempre de porta aberta (item e).
  * Com pendências: espera passosPortaAberta passos e parte. Abrir reinicia a espera;
@@ -12,32 +14,59 @@ public class Parado extends ElevadorState {
 
     public Parado(Elevador elevador) {
         super(elevador);
-        // TODO Luís: valor inicial de passosRestantes (elevador.getParametros().passosPortaAberta()?)
+        this.passosRestantes = elevador.getParametros().passosPortaAberta();
     }
 
     @Override
     public void passo() {
-        // TODO Luís
+        if (!elevador.temPendencias()) {
+            return;
+        }
+        if (passosRestantes > 0) {
+            passosRestantes--;
+            return;
+        }
+        Optional<Integer> destino = elevador.proximoDestino();
+        if (destino.isEmpty()) {
+            return;
+        }
+        int andar = elevador.getAndarAtual();
+        if (destino.get() > andar) {
+            elevador.mudarEstado(new Subindo(elevador));
+        } else if (destino.get() < andar) {
+            elevador.mudarEstado(new Descendo(elevador));
+        } else {
+            // Chamada para o andar em que já está: atende e recomeça a espera.
+            elevador.atenderAndarAtual();
+            passosRestantes = elevador.getParametros().passosPortaAberta();
+        }
     }
 
     @Override
     public boolean abrirPorta() {
-        throw new UnsupportedOperationException("TODO Luís");
+        passosRestantes = elevador.getParametros().passosPortaAberta();
+        return true;
     }
 
     @Override
     public boolean fecharPorta() {
-        throw new UnsupportedOperationException("TODO Luís");
+        if (!elevador.temPendencias()) {
+            return false;
+        }
+        passosRestantes = 0;
+        return true;
     }
 
     @Override
     public void aoEntrar() {
-        // TODO Luís: abrir a porta e atender o andar
+        passosRestantes = elevador.getParametros().passosPortaAberta();
+        elevador.abrirPortaInterna();
+        elevador.atenderAndarAtual();
     }
 
     @Override
     public void aoSair() {
-        // TODO Luís: fechar a porta
+        elevador.fecharPortaInterna();
     }
 
     @Override

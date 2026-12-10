@@ -10,7 +10,7 @@ public class Subindo extends EmMovimento {
 
     @Override
     protected Direcao direcao() {
-        throw new UnsupportedOperationException("TODO Luís");
+        return Direcao.SUBIR;
     }
 
     @Override

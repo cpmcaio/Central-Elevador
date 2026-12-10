@@ -1,0 +1,10 @@
+# RESPONSÁVEL: base — exceções
+TITULO;Exceções — botão inexistente e andar inválido
+NOVO_ELEVADOR
+# botões que não existem: andar 12 na cabine, ↓ no térreo, ↑ no topo, botoeira no andar 15
+CABINE;12
+PAVIMENTO;0;DESCER
+PAVIMENTO;9;SUBIR
+PAVIMENTO;15;SUBIR
+# andar fora do prédio
+ALARME;15

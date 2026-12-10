@@ -1,0 +1,3 @@
+# Strategy
+
+> Responsável: Caio

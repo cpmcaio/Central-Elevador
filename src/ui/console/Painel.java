@@ -1,15 +1,19 @@
+// RESPONSÁVEL: Luís — Observer
 package ui.console;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
+import domain.elevador.Requisicao;
 import domain.elevador.SituacaoElevador;
-import domain.elevador.observer.ElevadorObserver;
+import domain.observer.ElevadorObserver;
 
-public class Painel extends ElevadorObserver {
+/**
+ * Observer — ConcreteSubscriber. Desenha a caixa do PDF (itens i, j):
+ * lista de requisições em cima, status e andar embaixo.
+ */
+public class Painel implements ElevadorObserver {
 
-    private static final long TEMPO_QUADRO_MS = 2000;
-
+    /** Modelo da versão anterior (feat/state-observer), mantido como ponto de partida. */
     private static final String TEMPLATE = """
             +------------------+
             | %-16s |
@@ -24,18 +28,11 @@ public class Painel extends ElevadorObserver {
     }
 
     @Override
-    public void atualizar(SituacaoElevador situacao) {
-        console.limpar();
-        console.exibir(TEMPLATE.formatted(
-                formatarRequisicoes(situacao.requisicoes()),
-                situacao.status().getRotulo(),
-                situacao.andarAtual()));
-        console.pausar(TEMPO_QUADRO_MS);
+    public void atualizar(SituacaoElevador s) {
+        // TODO Luís
     }
 
-    private String formatarRequisicoes(List<Integer> requisicoes) {
-        return requisicoes.stream()
-                .map(String::valueOf)
-                .collect(Collectors.joining("  "));
+    private String formatarRequisicoes(List<Requisicao> r) {
+        throw new UnsupportedOperationException("TODO Luís");
     }
 }

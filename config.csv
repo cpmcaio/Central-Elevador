@@ -1,0 +1,6 @@
+# Configuração do elevador (chave;valor)
+ultimoAndar;9
+passosPortaAberta;1
+andarRetorno;0
+andarAlternativo;1
+estrategia;SCAN

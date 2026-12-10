@@ -1,21 +1,18 @@
 package ui.console;
 
+import java.io.PrintStream;
+import java.util.Objects;
+
+/** Única saída de texto do sistema. O PrintStream é injetado pelo Main. */
 public class Console {
 
+    private final PrintStream saida;
+
+    public Console(PrintStream saida) {
+        this.saida = Objects.requireNonNull(saida, "saida");
+    }
+
     public void exibir(String texto) {
-        System.out.println(texto);
-    }
-
-    public void limpar() {
-        System.out.print("\033[H\033[2J");
-        System.out.flush();
-    }
-
-    public void pausar(long milissegundos) {
-        try {
-            Thread.sleep(milissegundos);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt(); // restaura o sinal de interrupção
-        }
+        saida.println(texto);
     }
 }

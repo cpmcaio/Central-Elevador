@@ -54,12 +54,19 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
     - botoeiras : List<BotoeiraPavimento>
     - moduloIncendio : ModuloIncendioFabricanteX
     - metricas : ColetorDeMetricas
+    - elevador : Elevador
+    - analisador : AnalisadorDeDemanda
+    - recomendado : ResultadoAnalise
+    + Simulador(config : Configuracao, console : Console)
     + executar(acoes : List<AcaoCenario>) : void
     - novoElevador() : void
     - aplicar(a : AcaoCenario) : void
   }
   class LeitorCSV <<utilitária>> {
     + {static} ler(arquivo : Path, conversor : ConversorDeLinha<T>) : List<T>
+  }
+  interface "ConversorDeLinha<T>" as ConversorDeLinha <<funcional>> {
+    + converter(campos : String[], linha : int) : T
   }
   class Configuracao <<record>> {
     + parametros : ParametrosElevador
@@ -97,6 +104,7 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     - botoesAndar : Map<Integer, Botao>
     - botaoAbrir : Botao
     - botaoFechar : Botao
+    + PainelCabine(botoesAndar : Map<Integer, Botao>, abrir : Botao, fechar : Botao)
     + pressionarAndar(andar : int) : void
     + pressionarAbrir() : void
     + pressionarFechar() : void
@@ -105,12 +113,14 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     - andar : int
     - botaoSubir : Botao
     - botaoDescer : Botao
+    + BotoeiraPavimento(andar : int, subir : Botao, descer : Botao)
     + pressionarSubir() : void
     + pressionarDescer() : void
   }
   class Botao <<Invoker>> {
     - rotulo : String
     - comando : Comando
+    + Botao(rotulo : String, comando : Comando)
     + pressionar() : void
   }
   interface Comando <<Command>> {
@@ -208,6 +218,8 @@ package "Núcleo (a)" as pNucleo #ECEFF1 {
     + fecharPorta() : boolean
     + getParametros() : ParametrosElevador
     + getStatus() : StatusElevador
+    + getAndarAtual() : int
+    + temPendencias() : boolean
     .. Strategy ..
     + setEstrategia(e : EstrategiaEscalonamento) : void
     ~ proximoDestino() : Optional<Integer>
@@ -302,6 +314,7 @@ package "Strategy (l, m, n)" as pStrategy #E3F2FD {
 package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
   abstract class ElevadorState <<State>> {
     # elevador : Elevador
+    # ElevadorState(e : Elevador)
     + {abstract} passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
@@ -312,6 +325,7 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
   }
   class Parado <<ConcreteState>> {
     - passosRestantes : int
+    + Parado(e : Elevador)
     + passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
@@ -320,21 +334,25 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + obterStatus() : StatusElevador
   }
   abstract class EmMovimento {
+    # EmMovimento(e : Elevador)
     + passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
     # {abstract} direcao() : Direcao
   }
   class Subindo <<ConcreteState>> {
+    + Subindo(e : Elevador)
     # direcao() : Direcao
     + obterStatus() : StatusElevador
   }
   class Descendo <<ConcreteState>> {
+    + Descendo(e : Elevador)
     # direcao() : Direcao
     + obterStatus() : StatusElevador
   }
   class EmEmergencia <<ConcreteState>> {
     - destino : int
+    + EmEmergencia(e : Elevador)
     + passo() : void
     + aceitarRequisicao(r : Requisicao) : boolean
     + aoEntrar() : void
@@ -391,6 +409,7 @@ package "Adapter (integração com a central de incêndio)" as pAdapter #E0F7FA 
 ' --- Simulação
 Main ..> Simulador
 Main ..> LeitorCSV
+LeitorCSV ..> ConversorDeLinha
 Simulador o-- Configuracao
 Simulador ..> AcaoCenario
 Simulador ..> ConfiguradorDePaineis : monta

@@ -1,0 +1,4 @@
+# Scripts com o fim de linha certo em qualquer máquina (E2)
+*.sh  text eol=lf
+*.bat text eol=crlf
+*.csv text eol=lf

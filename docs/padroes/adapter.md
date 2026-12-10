@@ -1,0 +1,3 @@
+# Adapter
+
+> Responsável: Igor

@@ -14,18 +14,23 @@ public class ColetorDeMetricas implements ElevadorObserver {
 
     @Override
     public void atualizar(SituacaoElevador s) {
-        // TODO Luís
+        switch (s.tipo()) {
+            case DESLOCAMENTO -> pavimentos++;
+            case CHEGADA -> paradas++;
+            default -> { }
+        }
     }
 
     public void zerar() {
-        // TODO Luís
+        pavimentos = 0;
+        paradas = 0;
     }
 
     public int getPavimentos() {
-        return 0; // TODO Luís
+        return pavimentos;
     }
 
     public int getParadas() {
-        return 0; // TODO Luís
+        return paradas;
     }
 }

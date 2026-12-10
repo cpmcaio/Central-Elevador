@@ -1,0 +1,540 @@
+@startuml diagrama-de-classes
+title
+  <b>Central de Comando de Elevador</b> — Diagrama de Classes
+  Equipe 4 (Caio, Luís Eduardo e Igor) · Padrões de Projeto de Software · IFPB
+end title
+
+set namespaceSeparator none
+' PNG do PlantUML corta acima de 4096 px; isto reduz a imagem para caber.
+scale max 4000 width
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 65
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam package {
+  FontSize 15
+  FontStyle bold
+  BorderColor #777777
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  ArrowColor #444444
+  StereotypeFontSize 10
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #BFA850
+  FontSize 11
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #777777
+  FontSize 11
+}
+
+' =====================================================================
+'  FAIXA SUPERIOR — entrada do sistema
+' =====================================================================
+
+package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+  class Simulador {
+    - config : Configuracao
+    - console : Console
+    - central : CentralDeComando
+    - painelCabine : PainelCabine
+    - botoeiras : List<BotoeiraPavimento>
+    - moduloIncendio : ModuloIncendioFabricanteX
+    - metricas : ColetorDeMetricas
+    + executar(acoes : List<AcaoCenario>) : void
+    - novoElevador() : void
+    - aplicar(a : AcaoCenario) : void
+  }
+  class LeitorCSV <<utilitária>> {
+    + {static} ler(arquivo : Path, conversor : ConversorDeLinha<T>) : List<T>
+  }
+  class Configuracao <<record>> {
+    + parametros : ParametrosElevador
+    + estrategiaInicial : String
+  }
+  class AcaoCenario <<record>> {
+    + tipo : TipoAcao
+    + argumentos : List<String>
+    + linha : int
+  }
+  enum TipoAcao {
+    TITULO
+    NOVO_ELEVADOR
+    CABINE
+    PAVIMENTO
+    ABRIR
+    FECHAR
+    PASSOS
+    ATE_PARAR
+    ESTRATEGIA
+    ANALISAR
+    APLICAR_RECOMENDACAO
+    ALARME
+    NORMALIZAR
+    METRICAS
+  }
+}
+
+package "Command (b, c, k)" as pCommand #FFF3E0 {
+  class ConfiguradorDePaineis <<Client>> {
+    + criarPainelCabine(c : CentralDeComando, ultimoAndar : int) : PainelCabine
+    + criarBotoeiras(c : CentralDeComando, ultimoAndar : int) : List<BotoeiraPavimento>
+  }
+  class PainelCabine {
+    - botoesAndar : Map<Integer, Botao>
+    - botaoAbrir : Botao
+    - botaoFechar : Botao
+    + pressionarAndar(andar : int) : void
+    + pressionarAbrir() : void
+    + pressionarFechar() : void
+  }
+  class BotoeiraPavimento {
+    - andar : int
+    - botaoSubir : Botao
+    - botaoDescer : Botao
+    + pressionarSubir() : void
+    + pressionarDescer() : void
+  }
+  class Botao <<Invoker>> {
+    - rotulo : String
+    - comando : Comando
+    + pressionar() : void
+  }
+  interface Comando <<Command>> {
+    + executar() : void
+  }
+  class ChamarAndarCabineCommand <<ConcreteCommand>> {
+    - central : CentralDeComando
+    - andar : int
+    + executar() : void
+  }
+  class ChamadaPavimentoCommand <<ConcreteCommand>> {
+    - central : CentralDeComando
+    - andar : int
+    - direcao : Direcao
+    + executar() : void
+  }
+  class AbrirPortaCommand <<ConcreteCommand>> {
+    - central : CentralDeComando
+    + executar() : void
+  }
+  class FecharPortaCommand <<ConcreteCommand>> {
+    - central : CentralDeComando
+    + executar() : void
+  }
+  class CentralDeComando <<Receiver>> {
+    - elevador : Elevador
+    - analisador : AnalisadorDeDemanda
+    + registrarRequisicao(r : Requisicao) : boolean
+    + abrirPorta() : boolean
+    + fecharPorta() : boolean
+    + passo() : void
+    + trocarEstrategia(e : EstrategiaEscalonamento) : void
+    + analisarDemanda() : List<ResultadoAnalise>
+    + assinar(o : ElevadorObserver) : void
+  }
+}
+
+package "Exceções" as pExc #FBE9E7 {
+  class ElevadorException <<RuntimeException>>
+  class AndarInvalidoException
+  class BotaoInexistenteException
+  class ConfiguracaoInvalidaException {
+    - linha : int
+  }
+  class CenarioInvalidoException {
+    - linha : int
+  }
+  class AnaliseIndisponivelException
+}
+
+' =====================================================================
+'  FAIXA CENTRAL — o Elevador e os padrões ligados a ele
+' =====================================================================
+
+package "Observer (i, j)" as pObserver #E8F5E9 {
+  interface ElevadorObserver <<Subscriber>> {
+    + atualizar(s : SituacaoElevador) : void
+  }
+  class Painel <<ConcreteSubscriber>> {
+    - console : Console
+    + atualizar(s : SituacaoElevador) : void
+    - formatarRequisicoes(r : List<Requisicao>) : String
+  }
+  class ColetorDeMetricas <<ConcreteSubscriber>> {
+    - pavimentos : int
+    - paradas : int
+    + atualizar(s : SituacaoElevador) : void
+    + zerar() : void
+    + getPavimentos() : int
+    + getParadas() : int
+  }
+  class Console {
+    - saida : PrintStream
+    + Console(saida : PrintStream)
+    + exibir(texto : String) : void
+  }
+}
+
+package "Núcleo (a)" as pNucleo #ECEFF1 {
+  class Elevador <<Context · Publisher · Originator · Client>> {
+    - parametros : ParametrosElevador
+    - andarAtual : int
+    - porta : StatusPorta
+    - ultimoSentido : Direcao
+    - estado : ElevadorState
+    - estrategia : EstrategiaEscalonamento
+    - sensor : SensorDeEmergencia
+    - pendentes : List<Requisicao>
+    - observers : List<ElevadorObserver>
+    == Operação ==
+    + Elevador(p : ParametrosElevador, e : EstrategiaEscalonamento, s : SensorDeEmergencia)
+    + passo() : void
+    + registrarRequisicao(r : Requisicao) : boolean
+    + abrirPorta() : boolean
+    + fecharPorta() : boolean
+    + getParametros() : ParametrosElevador
+    + getStatus() : StatusElevador
+    .. Strategy ..
+    + setEstrategia(e : EstrategiaEscalonamento) : void
+    ~ proximoDestino() : Optional<Integer>
+    .. Observer ..
+    + assinar(o : ElevadorObserver) : void
+    + cancelar(o : ElevadorObserver) : void
+    - notificar(t : TipoEvento) : void
+    .. Memento ..
+    + salvar() : Snapshot
+    + restaurar(s : Snapshot) : void
+    .. usados só pelos estados (package-private) ..
+    ~ mudarEstado(novo : ElevadorState) : void
+    ~ moverUmAndar(d : Direcao) : void
+    ~ abrirPortaInterna() : void
+    ~ fecharPortaInterna() : void
+    ~ temRequisicaoNoAndarAtual() : boolean
+    ~ atenderAndarAtual() : void
+    ~ cancelarRequisicoes() : void
+    ~ sensorEmAlarme() : boolean
+    ~ andaresAfetados() : Set<Integer>
+  }
+  together {
+    class ParametrosElevador <<record>> {
+      + ultimoAndar : int
+      + passosPortaAberta : int
+      + andarRetorno : int
+      + andarAlternativo : int
+    }
+    class Requisicao <<record>> {
+      + andar : int
+      + origem : Origem
+      + direcao : Direcao
+    }
+    class SituacaoElevador <<record>> {
+      + tipo : TipoEvento
+      + status : StatusElevador
+      + andarAtual : int
+      + porta : StatusPorta
+      + requisicoes : List<Requisicao>
+    }
+  }
+  together {
+    enum StatusElevador {
+      SUBINDO
+      DESCENDO
+      PARADO
+      EMERGENCIA
+    }
+    enum StatusPorta {
+      ABERTA
+      FECHADA
+    }
+    enum Direcao {
+      SUBIR
+      DESCER
+      NENHUMA
+    }
+    enum Origem {
+      CABINE
+      PAVIMENTO
+    }
+    enum TipoEvento {
+      REQUISICAO
+      PARTIDA
+      DESLOCAMENTO
+      CHEGADA
+      PORTA
+      ESTRATEGIA
+      EMERGENCIA
+    }
+  }
+}
+
+package "Strategy (l, m, n)" as pStrategy #E3F2FD {
+  interface EstrategiaEscalonamento <<Strategy>> {
+    + nome() : String
+    + proximoDestino(andarAtual : int, sentido : Direcao, ultimoAndar : int, pendentes : List<Requisicao>) : Optional<Integer>
+  }
+  class FcfsEstrategia <<ConcreteStrategy>>
+  class SstfEstrategia <<ConcreteStrategy>>
+  class ScanEstrategia <<ConcreteStrategy>>
+  class Estrategias <<utilitária>> {
+    + {static} porNome(nome : String) : EstrategiaEscalonamento
+    + {static} todas() : List<EstrategiaEscalonamento>
+  }
+}
+
+' =====================================================================
+'  FAIXA INFERIOR — comportamento, análise e integração
+' =====================================================================
+
+package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
+  abstract class ElevadorState <<State>> {
+    # elevador : Elevador
+    + {abstract} passo() : void
+    + abrirPorta() : boolean
+    + fecharPorta() : boolean
+    + aceitarRequisicao(r : Requisicao) : boolean
+    + aoEntrar() : void
+    + aoSair() : void
+    + {abstract} obterStatus() : StatusElevador
+  }
+  class Parado <<ConcreteState>> {
+    - passosRestantes : int
+    + passo() : void
+    + abrirPorta() : boolean
+    + fecharPorta() : boolean
+    + aoEntrar() : void
+    + aoSair() : void
+    + obterStatus() : StatusElevador
+  }
+  abstract class EmMovimento {
+    + passo() : void
+    + abrirPorta() : boolean
+    + fecharPorta() : boolean
+    # {abstract} direcao() : Direcao
+  }
+  class Subindo <<ConcreteState>> {
+    # direcao() : Direcao
+    + obterStatus() : StatusElevador
+  }
+  class Descendo <<ConcreteState>> {
+    # direcao() : Direcao
+    + obterStatus() : StatusElevador
+  }
+  class EmEmergencia <<ConcreteState>> {
+    - destino : int
+    + passo() : void
+    + aceitarRequisicao(r : Requisicao) : boolean
+    + aoEntrar() : void
+    + obterStatus() : StatusElevador
+  }
+}
+
+package "Memento (item p — análise de demanda)" as pMemento #FCE4EC {
+  class "Elevador.Snapshot" as Snapshot <<Memento>> {
+    - andar : int
+    - status : StatusElevador
+    - porta : StatusPorta
+    - ultimoSentido : Direcao
+    - pendentes : List<Requisicao>
+    - Snapshot(...)
+  }
+  class AnalisadorDeDemanda <<Caretaker>> {
+    - estrategias : List<EstrategiaEscalonamento>
+    - {static} LIMITE_PASSOS : int
+    + analisar(real : Elevador) : List<ResultadoAnalise>
+    + recomendar(r : List<ResultadoAnalise>) : ResultadoAnalise
+    - simular(gemeo : Elevador, s : Snapshot, e : EstrategiaEscalonamento) : ResultadoAnalise
+  }
+  class ResultadoAnalise <<record>> {
+    + estrategia : String
+    + pavimentos : int
+    + paradas : int
+  }
+}
+
+package "Adapter (integração com a central de incêndio)" as pAdapter #E0F7FA {
+  interface SensorDeEmergencia <<Target>> {
+    + emAlarme() : boolean
+    + andaresAfetados() : Set<Integer>
+    + {static} inativo() : SensorDeEmergencia
+  }
+  class ModuloIncendioAdapter <<Adapter>> {
+    - modulo : ModuloIncendioFabricanteX
+    + emAlarme() : boolean
+    + andaresAfetados() : Set<Integer>
+  }
+  class ModuloIncendioFabricanteX <<Adaptee · equipamento externo>> {
+    + {static} REG_STATUS : int = 40001
+    + {static} REG_ZONAS : int = 40002
+    + lerRegistrador(endereco : int) : int
+    + escreverRegistrador(endereco : int, valor : int) : void
+  }
+}
+
+' =====================================================================
+'  RELAÇÕES
+' =====================================================================
+
+' --- Simulação
+Main ..> Simulador
+Main ..> LeitorCSV
+Simulador o-- Configuracao
+Simulador ..> AcaoCenario
+Simulador ..> ConfiguradorDePaineis : monta
+Simulador -right-> PainelCabine : pressiona
+Simulador --> BotoeiraPavimento : pressiona
+Simulador --> CentralDeComando : passo / analisar
+Simulador ..> ModuloIncendioFabricanteX : simula alarme
+Configuracao *-- ParametrosElevador
+
+' --- Command
+ConfiguradorDePaineis ..> PainelCabine : <<create>>
+ConfiguradorDePaineis ..> BotoeiraPavimento : <<create>>
+ConfiguradorDePaineis ..> Comando : <<create>> concretos
+PainelCabine *-- "*" Botao
+BotoeiraPavimento *-- "1..2" Botao
+Botao o-right-> "1" Comando
+Comando <|.. ChamarAndarCabineCommand
+Comando <|.. ChamadaPavimentoCommand
+Comando <|.. AbrirPortaCommand
+Comando <|.. FecharPortaCommand
+ChamarAndarCabineCommand --> CentralDeComando
+ChamadaPavimentoCommand --> CentralDeComando
+AbrirPortaCommand --> CentralDeComando
+FecharPortaCommand --> CentralDeComando
+CentralDeComando -down-> "1" Elevador
+CentralDeComando --> "1" AnalisadorDeDemanda
+
+' --- Núcleo
+Elevador *-- "1" ParametrosElevador
+Elevador *-- "*" Requisicao : pendentes
+Elevador ..> SituacaoElevador : <<create>>
+
+' --- Observer (à esquerda do Elevador)
+Elevador o-left-> "*" ElevadorObserver : observers
+ElevadorObserver <|.. Painel
+ElevadorObserver <|.. ColetorDeMetricas
+Painel --> Console
+
+' --- Strategy (à direita do Elevador)
+Elevador o-right-> "1" EstrategiaEscalonamento : estrategia
+EstrategiaEscalonamento <|.. FcfsEstrategia
+EstrategiaEscalonamento <|.. SstfEstrategia
+EstrategiaEscalonamento <|.. ScanEstrategia
+Estrategias ..> EstrategiaEscalonamento : <<create>>
+
+' --- State (abaixo do Elevador)
+Elevador "1" *-down- "1" ElevadorState : estado / contexto
+ElevadorState <|-- Parado
+ElevadorState <|-- EmMovimento
+ElevadorState <|-- EmEmergencia
+EmMovimento <|-- Subindo
+EmMovimento <|-- Descendo
+
+' --- Memento (abaixo do Elevador)
+Elevador +-down- Snapshot
+AnalisadorDeDemanda .up.> Elevador : cria gêmeo
+AnalisadorDeDemanda ..> Snapshot : guarda sem ler
+AnalisadorDeDemanda ..> ColetorDeMetricas : mede o gêmeo
+AnalisadorDeDemanda ..> ResultadoAnalise : <<create>>
+
+' --- Adapter (abaixo do Elevador)
+Elevador -down-> "1" SensorDeEmergencia : sensor
+SensorDeEmergencia <|.. ModuloIncendioAdapter
+ModuloIncendioAdapter --> "1" ModuloIncendioFabricanteX : adapta
+
+' --- Exceções
+ElevadorException <|-- AndarInvalidoException
+ElevadorException <|-- BotaoInexistenteException
+ElevadorException <|-- ConfiguracaoInvalidaException
+ElevadorException <|-- CenarioInvalidoException
+ElevadorException <|-- AnaliseIndisponivelException
+
+' --- Posicionamento (ligações invisíveis só para organizar o desenho)
+Main -[hidden]right- ConfiguradorDePaineis
+ConfiguradorDePaineis -[hidden]right- ElevadorException
+EmEmergencia -[hidden]right- AnalisadorDeDemanda
+ResultadoAnalise -[hidden]right- SensorDeEmergencia
+
+' =====================================================================
+'  NOTAS
+' =====================================================================
+
+note top of Elevador
+  Um único objeto reúne os papéis de 4 padrões.
+  Os estados ficam no mesmo pacote Java do Elevador,
+  para que os métodos ~ não precisem ser públicos.
+  Começa em Parado, no térreo, com a porta aberta (itens a, e).
+  notificar() é chamado em registrarRequisicao, mudarEstado,
+  moverUmAndar, abertura/fechamento da porta e setEstrategia.
+end note
+
+note bottom of Parado
+  Porta sempre aberta (item e).
+  Com pendências: espera passosPortaAberta e parte.
+  Abrir reinicia a espera; fechar antecipa a partida.
+  Sem pendências: fechar é ignorado (itens c, e, o).
+end note
+
+note bottom of EmMovimento
+  passo() anda 1 andar e consulta a estratégia:
+  passo() → elevador.proximoDestino() → estrategia.proximoDestino(...)
+  Para só se andar == destino E há requisição ali.
+  No extremo do SCAN sem requisição, inverte sem abrir.
+end note
+
+note bottom of SstfEstrategia
+  Empate: prefere o sentido atual
+  (parado conta como subir).
+end note
+
+note bottom of ScanEstrategia
+  Vai ao extremo antes de inverter.
+  Ignora o sentido das chamadas
+  externas, como no PDF.
+end note
+
+note bottom of Snapshot
+  Classe aninhada em Elevador: campos e
+  construtor privados, só o Elevador lê.
+end note
+
+note bottom of AnalisadorDeDemanda
+  Restaura um gêmeo a partir do mesmo Snapshot
+  para FCFS, SSTF e SCAN, sem mover o elevador real.
+end note
+
+note bottom of ModuloIncendioFabricanteX
+  Simula um equipamento de terceiros com
+  protocolo fixo (registradores Modbus).
+end note
+
+' =====================================================================
+'  LEGENDA
+' =====================================================================
+
+legend
+  <b>Onde cada padrão se encaixa</b>
+  |= Padrão |= Papéis (Refactoring Guru) |= Requisitos |
+  | <back:#F3E5F5> State </back> | Context: Elevador · State: ElevadorState · ConcreteState: Parado, Subindo, Descendo, EmEmergencia | d, e, f, g, h, o |
+  | <back:#E3F2FD> Strategy </back> | Context: Elevador · Strategy: EstrategiaEscalonamento · ConcreteStrategy: FCFS, SSTF, SCAN | l, m, n |
+  | <back:#E8F5E9> Observer </back> | Publisher: Elevador · Subscriber: ElevadorObserver · ConcreteSubscriber: Painel, ColetorDeMetricas | i, j |
+  | <back:#FFF3E0> Command </back> | Command: Comando · ConcreteCommand: 4 comandos · Invoker: Botao · Receiver: CentralDeComando · Client: ConfiguradorDePaineis | b, c, k |
+  | <back:#FCE4EC> Memento </back> | Originator: Elevador · Memento: Elevador.Snapshot · Caretaker: AnalisadorDeDemanda | p |
+  | <back:#E0F7FA> Adapter </back> | Client: Elevador · Target: SensorDeEmergencia · Adapter: ModuloIncendioAdapter · Adaptee: ModuloIncendioFabricanteX | requisito extra |
+endlegend
+
+@enduml

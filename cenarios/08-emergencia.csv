@@ -1,2 +1,24 @@
 # RESPONSÁVEL: Igor — Adapter (requisito extra)
-TITULO;Emergência — central de incêndio (TODO Igor)
+# Não usar ATE_PARAR com o alarme ativo: o elevador fica em EMERGENCIA e o comando estoura o limite.
+TITULO;Emergência A — alarme durante a subida: inverte, vai ao andar de retorno (0) e recusa chamadas
+NOVO_ELEVADOR
+CABINE;8
+PASSOS;4
+# a central de incêndio (fabricante X) marca fogo no andar 6
+ALARME;6
+PASSOS;1
+# chamada durante a emergência: recusada
+CABINE;9
+PASSOS;8
+# análise de demanda é impossível em emergência
+ANALISAR
+NORMALIZAR
+PASSOS;1
+TITULO;Emergência B — fogo no térreo: o elevador vai ao andar alternativo (1)
+NOVO_ELEVADOR
+CABINE;5
+PASSOS;7
+ALARME;0
+PASSOS;6
+NORMALIZAR
+PASSOS;1

@@ -211,6 +211,8 @@ package "Observer (i, j)" as pObserver #E8F5E9 {
     + Painel(console : Console)
     + atualizar(s : SituacaoElevador) : void
     - formatarRequisicoes(r : List<Requisicao>) : String
+    - formatarSituacao(s : SituacaoElevador) : String
+    - desenharCaixa(requisicoes : String, situacao : String) : String
   }
   class ColetorDeMetricas <<ConcreteSubscriber>> {
     - pavimentos : int
@@ -366,6 +368,8 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + aoEntrar() : void
     + aoSair() : void
     + obterStatus() : StatusElevador
+    - partir() : void
+    - reiniciarEspera() : void
   }
   abstract class EmMovimento {
     # EmMovimento(elevador : Elevador)
@@ -373,6 +377,10 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + abrirPorta() : boolean
     + fecharPorta() : boolean
     # {abstract} direcao() : Direcao
+    - chegouAoDestino(destino : int) : boolean
+    - escolherSentido(destino : int) : Direcao
+    - trocarSentido(sentido : Direcao) : void
+    - pararNoAndar() : void
   }
   class Subindo <<ConcreteState>> {
     + Subindo(elevador : Elevador)

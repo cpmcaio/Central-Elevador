@@ -405,11 +405,8 @@ package "Memento (item p — análise de demanda)" as pMemento #FCE4EC {
     - Snapshot(...)
   }
   class AnalisadorDeDemanda <<Caretaker>> {
-    - {static} LIMITE_PASSOS : int
-<<<<<<< HEAD
-=======
     - estrategias : List<EstrategiaEscalonamento>
->>>>>>> origin
+    - {static} LIMITE_PASSOS : int
     - coletor : ColetorDeMetricas
     + AnalisadorDeDemanda(estrategias : List<EstrategiaEscalonamento>)
     + analisar(real : Elevador) : List<ResultadoAnalise>

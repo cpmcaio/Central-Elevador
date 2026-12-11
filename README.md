@@ -21,7 +21,7 @@ central de incêndio. Os dados da simulação vêm de arquivos CSV.
 Requer **JDK 17 ou mais recente** no `PATH` (`javac -version` deve funcionar). Não usa bibliotecas externas
 nem Maven/Gradle.
 
-**Windows:** dê dois cliques em `run.bat` ou rode no terminal:
+**Windows:** dê dois cliques em `run.bat` ou rode no terminal (no PowerShell, use `.\run.bat`):
 
 ```
 run.bat
@@ -43,6 +43,13 @@ java -Dstdout.encoding=UTF-8 -cp bin app.Main
 No terminal do Windows, rode `chcp 65001` antes para os acentos aparecerem corretamente (o `run.bat` já faz isso).
 
 O programa lê `config.csv` e todos os arquivos de `cenarios/` em ordem alfabética.
+
+A simulação pausa 1 segundo a cada andar percorrido e entre as partes, para dar tempo de acompanhar o painel;
+a execução completa leva cerca de 2 minutos e meio. Para rodar sem pausas (depois de compilar):
+
+```
+java -Dpausa=0 -Dstdout.encoding=UTF-8 -cp bin app.Main
+```
 
 ## Configuração e cenários
 

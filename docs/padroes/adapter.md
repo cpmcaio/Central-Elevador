@@ -54,7 +54,8 @@ configurado, e trocar de destino a cada passo faria o elevador oscilar sem nunca
 alarme dura, o destino é reavaliado a cada passo, porque o fogo pode chegar ao andar de retorno.
 
 Durante a emergência, `aceitarRequisicao()` devolve `false`: botões da cabine e dos pavimentos não registram
-nada. A análise de demanda também fica indisponível (`salvar()` lança `AnaliseIndisponivelException`).
+nada. A análise de demanda também fica indisponível: o `AnalisadorDeDemanda.analisar()` lança
+`AnaliseIndisponivelException`.
 
 ## Decisões
 
@@ -66,6 +67,15 @@ nada. A análise de demanda também fica indisponível (`salvar()` lança `Anali
 - **`SensorDeEmergencia.inativo()`:** o gêmeo da análise de demanda usa um sensor que nunca dispara. Isso só é
   possível porque o `Elevador` depende da interface (Target), não do equipamento. É o princípio da inversão de
   dependência (o D do SOLID).
+
+## Exceções
+
+- **Construtor do adapter:** `if (modulo == null)` lança `IllegalArgumentException`. Um adapter sem módulo não
+  tem o que traduzir, e o erro aparece na montagem, não no meio de um `passo()`.
+- **Registrador inexistente:** quem lança `IllegalArgumentException` é o próprio `ModuloIncendioFabricanteX`.
+  O adapter só lê os endereços 40001 e 40002, então isso não acontece.
+- **`EmEmergencia`:** não lança exceção. Recusar requisições é comportamento normal do estado
+  (`aceitarRequisicao()` devolve `false`), não um erro.
 
 ## Pergunta provável
 

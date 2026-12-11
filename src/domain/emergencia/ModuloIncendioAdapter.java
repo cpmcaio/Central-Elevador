@@ -2,7 +2,6 @@
 package domain.emergencia;
 
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 import externo.fabricantex.ModuloIncendioFabricanteX;
@@ -16,7 +15,10 @@ public class ModuloIncendioAdapter implements SensorDeEmergencia {
     private final ModuloIncendioFabricanteX modulo;
 
     public ModuloIncendioAdapter(ModuloIncendioFabricanteX modulo) {
-        this.modulo = Objects.requireNonNull(modulo, "modulo");
+        if (modulo == null) {
+            throw new IllegalArgumentException("O módulo de incêndio não pode ser nulo");
+        }
+        this.modulo = modulo;
     }
 
     /** Registrador 40001: 0 = normal, qualquer outro valor = alarme. */

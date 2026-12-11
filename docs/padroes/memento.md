@@ -29,15 +29,17 @@ O Memento resolve isto: guardar e devolver o estado interno de um objeto **sem e
 Simulador (ANALISAR)
   → CentralDeComando.analisarDemanda()
     → AnalisadorDeDemanda.analisar(real)
-        s     = real.salvar()                       // em emergência: AnaliseIndisponivelException
+        se real em EMERGENCIA ou sem estratégias: throw AnaliseIndisponivelException
+        s     = real.salvar()
         gemeo = new Elevador(real.getParametros(), estrategias[0], SensorDeEmergencia.inativo())
         gemeo.assinar(coletor)                       // só o ColetorDeMetricas, nunca o Painel
-        para cada estratégia e:
-          simular(gemeo, s, e):
+        for (cada estratégia e):
+          resultados.add(simular(gemeo, s, e)):
             gemeo.restaurar(s)                       // volta ao mesmo ponto de partida
             gemeo.setEstrategia(e)
             coletor.zerar()
-            gemeo.passo() até não haver pendências e o status ser PARADO (limite de 1000 passos)
+            gemeo.passo() até não haver pendências e o status ser PARADO
+            (se chegar a 1000 passos: throw AnaliseIndisponivelException)
             → ResultadoAnalise(e.nome(), pavimentos, paradas)
   → AnalisadorDeDemanda.recomendar(resultados)       // menos pavimentos; empate: menos paradas
 ```
@@ -65,6 +67,26 @@ novo e quebra o encapsulamento do mesmo jeito.
 
 **Um gêmeo só.** O mesmo gêmeo é restaurado três vezes. Isso também mostra o ponto do padrão: o mesmo
 Memento pode ser aplicado várias vezes.
+
+## Exceções
+
+Cada erro é testado com um `if` no início do método e disparado com `throw`, sem esconder a verificação em
+métodos utilitários:
+
+| Situação | Onde | Exceção |
+|---|---|---|
+| Lista de estratégias nula | construtor | `IllegalArgumentException` |
+| Elevador nulo | `analisar()` | `IllegalArgumentException` |
+| Elevador em emergência | `analisar()` | `AnaliseIndisponivelException` |
+| Nenhuma estratégia na lista | `analisar()` | `AnaliseIndisponivelException` |
+| Estratégia não termina em 1000 passos | `simular()` | `AnaliseIndisponivelException` |
+| Nenhum resultado para recomendar | `recomendar()` | `AnaliseIndisponivelException` |
+
+- `IllegalArgumentException` indica erro de programação (alguém passou `null`).
+- `AnaliseIndisponivelException` é uma situação do sistema que o `Simulador` mostra na tela com `✗`.
+- O `Elevador.salvar()` também recusa a emergência. O `analisar()` testa antes para que a regra fique visível
+  no próprio Caretaker.
+- O limite de 1000 passos impede que uma estratégia com defeito trave o programa num laço infinito.
 
 ## Perguntas prováveis
 

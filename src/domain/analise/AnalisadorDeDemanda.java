@@ -1,8 +1,8 @@
 // RESPONSÁVEL: Igor — Memento
 package domain.analise;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import domain.elevador.Elevador;
 import domain.elevador.Elevador.Snapshot;
@@ -26,35 +26,38 @@ public class AnalisadorDeDemanda {
     private final ColetorDeMetricas coletor = new ColetorDeMetricas();
 
     public AnalisadorDeDemanda(List<EstrategiaEscalonamento> estrategias) {
-        this.estrategias = List.copyOf(Objects.requireNonNull(estrategias, "estrategias"));
+        if (estrategias == null) {
+            throw new IllegalArgumentException("A lista de estratégias não pode ser nula");
+        }
+        this.estrategias = new ArrayList<>(estrategias);
     }
 
-    /**
-     * Simula cada estratégia sobre a demanda atual do elevador real, sem movê-lo.
-     *
-     * @return um resultado por estratégia, na ordem da lista recebida no construtor
-     * @throws AnaliseIndisponivelException em emergência (lançada por salvar()),
-     *                                      sem estratégias ou se uma simulação não termina
-     */
+    /** Simula cada estratégia sobre a demanda atual do elevador real, sem movê-lo. */
     public List<ResultadoAnalise> analisar(Elevador real) {
-        Objects.requireNonNull(real, "real");
-        Snapshot s = real.salvar();
+        if (real == null) {
+            throw new IllegalArgumentException("O elevador não pode ser nulo");
+        }
+        if (real.getStatus() == StatusElevador.EMERGENCIA) {
+            throw new AnaliseIndisponivelException("Análise indisponível: elevador em emergência");
+        }
         if (estrategias.isEmpty()) {
             throw new AnaliseIndisponivelException("Nenhuma estratégia para analisar");
         }
+
+        Snapshot s = real.salvar();
+
         // Um único gêmeo, com sensor inativo e sem Painel: nada aparece na tela e o real não é tocado.
         Elevador gemeo = new Elevador(real.getParametros(), estrategias.get(0), SensorDeEmergencia.inativo());
         gemeo.assinar(coletor);
-        return estrategias.stream()
-                .map(e -> simular(gemeo, s, e))
-                .toList();
+
+        List<ResultadoAnalise> resultados = new ArrayList<>();
+        for (EstrategiaEscalonamento e : estrategias) {
+            resultados.add(simular(gemeo, s, e));
+        }
+        return resultados;
     }
 
-    /**
-     * Menor número de pavimentos; empate → menos paradas; persistindo, a primeira da lista.
-     *
-     * @throws AnaliseIndisponivelException se a lista está vazia
-     */
+    /** Menor número de pavimentos; empate → menos paradas; persistindo, a primeira da lista. */
     public ResultadoAnalise recomendar(List<ResultadoAnalise> r) {
         if (r == null || r.isEmpty()) {
             throw new AnaliseIndisponivelException("Nenhum resultado para recomendar");
@@ -74,13 +77,15 @@ public class AnalisadorDeDemanda {
         gemeo.restaurar(s);
         gemeo.setEstrategia(e);
         coletor.zerar();
+
         int passos = 0;
         while (gemeo.temPendencias() || gemeo.getStatus() != StatusElevador.PARADO) {
-            if (passos++ >= LIMITE_PASSOS) {
+            if (passos == LIMITE_PASSOS) {
                 throw new AnaliseIndisponivelException(
                         "A estratégia " + e.nome() + " não terminou em " + LIMITE_PASSOS + " passos");
             }
             gemeo.passo();
+            passos++;
         }
         return new ResultadoAnalise(e.nome(), coletor.getPavimentos(), coletor.getParadas());
     }

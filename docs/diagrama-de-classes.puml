@@ -57,10 +57,14 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
     - elevador : Elevador
     - analisador : AnalisadorDeDemanda
     - recomendado : ResultadoAnalise
+    - primeiraParte : boolean
+    - {static} SEGUNDOS_DE_PAUSA : int
     + Simulador(config : Configuracao, console : Console)
     + executar(acoes : List<AcaoCenario>) : void
     - novoElevador() : void
     - aplicar(a : AcaoCenario) : void
+    - passoComPausa() : void
+    - esperar(segundos : int) : void
   }
   class LeitorCSV <<utilitária>> {
     + {static} ler(arquivo : Path, conversor : ConversorDeLinha<T>) : List<T>
@@ -402,7 +406,10 @@ package "Memento (item p — análise de demanda)" as pMemento #FCE4EC {
   }
   class AnalisadorDeDemanda <<Caretaker>> {
     - {static} LIMITE_PASSOS : int
+<<<<<<< HEAD
+=======
     - estrategias : List<EstrategiaEscalonamento>
+>>>>>>> origin
     - coletor : ColetorDeMetricas
     + AnalisadorDeDemanda(estrategias : List<EstrategiaEscalonamento>)
     + analisar(real : Elevador) : List<ResultadoAnalise>
@@ -503,7 +510,7 @@ EmMovimento <|-- Descendo
 Elevador +-down- Snapshot
 AnalisadorDeDemanda .up.> Elevador : cria gêmeo
 AnalisadorDeDemanda ..> Snapshot : guarda sem ler
-AnalisadorDeDemanda ..> ColetorDeMetricas : mede o gêmeo
+AnalisadorDeDemanda --> "1" ColetorDeMetricas : mede o gêmeo
 AnalisadorDeDemanda ..> ResultadoAnalise : <<create>>
 
 ' --- Adapter (abaixo do Elevador)

@@ -54,8 +54,9 @@ O `Simulador` inscreve os dois observers a cada `NOVO_ELEVADOR`:
 
 - **O evento é um record imutável.** `SituacaoElevador` copia a lista (`List.copyOf`), então um observer não
   consegue alterar a fila do elevador.
-- **Um tipo de evento por motivo.** Cada subscriber filtra o que quer: o `Painel` ignora `PORTA`
-  (a caixa do PDF não tem a porta), o `ColetorDeMetricas` só usa `DESLOCAMENTO` e `CHEGADA`.
+- **Um tipo de evento por motivo.** Cada subscriber filtra o que quer: o `Painel` desenha só em `REQUISICAO`,
+  `DESLOCAMENTO`, `CHEGADA` e `EMERGENCIA` e ignora `PORTA` (a caixa do PDF não tem a porta), `PARTIDA` e
+  `ESTRATEGIA` (repetiriam a mesma fila no mesmo andar); o `ColetorDeMetricas` só usa `DESLOCAMENTO` e `CHEGADA`.
 - **Cópia da lista de observers ao notificar.** Um observer pode se cancelar durante o aviso sem quebrar o laço.
 - **O `Painel` não usa `System.out`.** Escreve no `Console`, que recebe o `PrintStream` do `Main`.
 - **O gêmeo da análise não tem `Painel`.** O `AnalisadorDeDemanda` assina só um `ColetorDeMetricas` próprio no

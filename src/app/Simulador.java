@@ -37,6 +37,11 @@ import ui.console.Painel;
 public class Simulador {
 
     private static final int LIMITE_ATE_PARAR = 500;
+    /**
+     * Pausa entre as partes e a cada andar percorrido, para dar tempo de ler o painel.
+     * Padrão: 1 s. Para rodar sem pausa: java -Dpausa=0 -cp bin app.Main
+     */
+    private static final int SEGUNDOS_DE_PAUSA = Math.max(0, Integer.getInteger("pausa", 1));
 
     private final Configuracao config;
     private final Console console;
@@ -48,6 +53,7 @@ public class Simulador {
     private ModuloIncendioFabricanteX moduloIncendio;
     private ColetorDeMetricas metricas;
     private ResultadoAnalise recomendado;
+    private boolean primeiraParte = true;
 
     public Simulador(Configuracao config, Console console) {
         this.config = Objects.requireNonNull(config, "config");
@@ -91,11 +97,23 @@ public class Simulador {
     private void aplicar(AcaoCenario a) {
         switch (a.tipo()) {
             case TITULO -> {
+                if (primeiraParte) {
+                    primeiraParte = false;
+                } else {
+                    esperar(SEGUNDOS_DE_PAUSA);
+                }
                 console.exibir("");
                 console.exibir("=== " + a.argumentos().get(0) + " ===");
             }
             case NOVO_ELEVADOR -> novoElevador();
-            case CABINE -> painel(a).pressionarAndar(inteiro(a, 0));
+            case CABINE -> {
+                int andar = inteiro(a, 0);
+                painel(a).pressionarAndar(andar);
+                // Em emergência o estado recusa a chamada sem notificar: avisa aqui para o cenário mostrar.
+                if (elevador.getStatus() == StatusElevador.EMERGENCIA) {
+                    console.exibir("  Chamada ao andar " + andar + " recusada: elevador em emergência");
+                }
+            }
             case PAVIMENTO -> {
                 Direcao d = direcao(a, 1);
                 BotoeiraPavimento b = botoeira(a, inteiro(a, 0));
@@ -109,8 +127,9 @@ public class Simulador {
             case FECHAR -> painel(a).pressionarFechar();
             case PASSOS -> {
                 int n = inteiro(a, 0);
+                central(a); // lança CenarioInvalidoException se não houver NOVO_ELEVADOR
                 for (int i = 0; i < n; i++) {
-                    central(a).passo();
+                    passoComPausa();
                 }
             }
             case ATE_PARAR -> ateParar(a);
@@ -146,7 +165,25 @@ public class Simulador {
             if (passos++ >= LIMITE_ATE_PARAR) {
                 throw new ElevadorException("ATE_PARAR: o elevador não parou em " + LIMITE_ATE_PARAR + " passos");
             }
-            central.passo();
+            passoComPausa();
+        }
+    }
+
+    /** Executa um passo; se o elevador mudou de andar, espera antes do próximo. */
+    private void passoComPausa() {
+        int andarAntes = elevador.getAndarAtual();
+        central.passo();
+        if (elevador.getAndarAtual() != andarAntes) {
+            esperar(SEGUNDOS_DE_PAUSA);
+        }
+    }
+
+    private void esperar(int segundos) {
+        try {
+            Thread.sleep(segundos * 1000L);
+        } catch (InterruptedException e) {
+            // Alguém pediu para encerrar: marca a interrupção e segue sem esperar.
+            Thread.currentThread().interrupt();
         }
     }
 

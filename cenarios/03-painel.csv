@@ -1,5 +1,5 @@
 # RESPONSÁVEL: Luís — Observer (itens i, j)
-# Cada caixa abaixo é impressa pelo Painel, um Subscriber do Elevador, a cada evento (requisição, partida,
+# Cada caixa abaixo é impressa pelo Painel, um Subscriber do Elevador, a cada evento (requisição,
 # andar percorrido, chegada). O ColetorDeMetricas é outro Subscriber que recebe os MESMOS eventos.
 TITULO;Itens i, j — painel com status, andar e fila de requisições
 NOVO_ELEVADOR
@@ -7,7 +7,7 @@ NOVO_ELEVADOR
 CABINE;7
 CABINE;2
 PAVIMENTO;4;SUBIR
-# j: parte de baixo da caixa = status e andar parcial: "Subindo [0]", "[1]"... (3 passos: espera, partida, andar 1)
+# j: parte de baixo da caixa = status e andar parcial: "Subindo [1]"... (3 passos: espera, partida, andar 1)
 PASSOS;3
 # pedido feito com o elevador em movimento: o 9 entra no fim da fila e a caixa já o mostra
 CABINE;9

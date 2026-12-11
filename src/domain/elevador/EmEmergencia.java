@@ -22,7 +22,10 @@ public class EmEmergencia extends ElevadorState {
             int novoDestino = escolherDestino();
             if (novoDestino != destino) {
                 destino = novoDestino;
-                if (elevador.getAndarAtual() != destino) {
+                if (elevador.getAndarAtual() == destino) {
+                    // Já está no novo destino (ex.: descia e o fogo chegou ao retorno): abre a porta.
+                    elevador.abrirPortaInterna();
+                } else {
                     // Pode estar parado de porta aberta no destino antigo: fecha antes de andar (item g).
                     elevador.fecharPortaInterna();
                 }
@@ -31,7 +34,11 @@ public class EmEmergencia extends ElevadorState {
 
         int andar = elevador.getAndarAtual();
         if (andar != destino) {
-            elevador.moverUmAndar(andar < destino ? Direcao.SUBIR : Direcao.DESCER);
+            if (andar < destino) {
+                elevador.moverUmAndar(Direcao.SUBIR);
+            } else {
+                elevador.moverUmAndar(Direcao.DESCER);
+            }
             if (elevador.getAndarAtual() == destino) {
                 elevador.abrirPortaInterna();
             }

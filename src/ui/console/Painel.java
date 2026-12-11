@@ -25,8 +25,12 @@ public class Painel implements ElevadorObserver {
 
     @Override
     public void atualizar(SituacaoElevador s) {
-        // A porta não muda nada do que a caixa mostra.
-        if (s.tipo() == TipoEvento.PORTA) {
+        // Só desenha quando muda o que o PDF pede na caixa (itens i, j): a fila (REQUISICAO),
+        // o andar (DESLOCAMENTO), a chegada (CHEGADA) ou a emergência (EMERGENCIA).
+        // PORTA, PARTIDA e ESTRATEGIA repetiriam a mesma fila no mesmo andar.
+        if (s.tipo() == TipoEvento.PORTA
+                || s.tipo() == TipoEvento.PARTIDA
+                || s.tipo() == TipoEvento.ESTRATEGIA) {
             return;
         }
         String requisicoes = formatarRequisicoes(s.requisicoes());

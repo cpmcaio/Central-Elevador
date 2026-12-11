@@ -40,6 +40,7 @@ Elevador.passo()
       → modulo.lerRegistrador(40001) != 0
   → se alarme e status ≠ EMERGENCIA: mudarEstado(new EmEmergencia(this))
       EmEmergencia.aoEntrar(): cancela requisições, escolhe o destino, fecha a porta
+                               (ou abre, se já está no destino)
   → estado.passo()
       EmEmergencia.passo():
         elevador.andaresAfetados() → sensor.andaresAfetados()
@@ -51,7 +52,9 @@ Elevador.passo()
 O destino é o `andarRetorno` do `config.csv`. Se esse andar estiver entre os afetados, o destino passa a ser o
 `andarAlternativo`. Se os dois estiverem afetados, o elevador mantém o alternativo: é o único destino seguro
 configurado, e trocar de destino a cada passo faria o elevador oscilar sem nunca abrir a porta. Enquanto o
-alarme dura, o destino é reavaliado a cada passo, porque o fogo pode chegar ao andar de retorno.
+alarme dura, o destino é reavaliado a cada passo, porque o fogo pode chegar ao andar de retorno. Se o destino
+muda, a porta é ajustada como no `aoEntrar()`: fecha para seguir viagem ou abre se o elevador já está no novo
+destino (ex.: descia rumo ao 0, está no 1 e o fogo chega ao 0).
 
 Durante a emergência, `aceitarRequisicao()` devolve `false`: botões da cabine e dos pavimentos não registram
 nada. A análise de demanda também fica indisponível: o `AnalisadorDeDemanda.analisar()` lança

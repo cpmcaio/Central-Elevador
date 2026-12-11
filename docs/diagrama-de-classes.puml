@@ -104,10 +104,10 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     + criarBotoeiras(c : CentralDeComando, ultimoAndar : int) : List<BotoeiraPavimento>
   }
   class PainelCabine {
-    - botoesAndar : Map<Integer, Botao>
+    - botoesAndar : List<Botao>
     - botaoAbrir : Botao
     - botaoFechar : Botao
-    + PainelCabine(botoesAndar : Map<Integer, Botao>, botaoAbrir : Botao, botaoFechar : Botao)
+    + PainelCabine(botoesAndar : List<Botao>, botaoAbrir : Botao, botaoFechar : Botao)
     + pressionarAndar(andar : int) : void
     + pressionarAbrir() : void
     + pressionarFechar() : void
@@ -124,6 +124,7 @@ package "Command (b, c, k)" as pCommand #FFF3E0 {
     - rotulo : String
     - comando : Comando
     + Botao(rotulo : String, comando : Comando)
+    + getRotulo() : String
     + pressionar() : void
   }
   interface Comando <<Command>> {
@@ -332,7 +333,7 @@ package "Strategy (l, m, n)" as pStrategy #E3F2FD {
   class ScanEstrategia <<ConcreteStrategy>>
   class Estrategias <<utilitária>> {
     + {static} porNome(nome : String) : EstrategiaEscalonamento
-    + {static} todas() : List<EstrategiaEscalonamento>
+    + {static} todas() : Map<String, EstrategiaEscalonamento>
   }
 }
 

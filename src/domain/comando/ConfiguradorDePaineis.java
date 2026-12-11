@@ -1,20 +1,48 @@
-// RESPONSÁVEL: Caio — Command
 package domain.comando;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Command — Client. Cria os comandos concretos e os liga aos botões.
- * criarBotoeiras deve devolver a lista indexada pelo andar (índice i = andar i,
- * de 0 a ultimoAndar): o Simulador localiza a botoeira por esse índice.
- */
+import domain.elevador.Direcao;
+
 public class ConfiguradorDePaineis {
 
     public PainelCabine criarPainelCabine(CentralDeComando c, int ultimoAndar) {
-        throw new UnsupportedOperationException("TODO Caio");
+        List<Botao> botoesAndar = new ArrayList<>();
+
+        for (int andar = 0; andar <= ultimoAndar; andar++) {
+            Comando comando = new ChamarAndarCabineCommand(c, andar);
+            botoesAndar.add(new Botao("" + andar, comando));
+        }
+
+        Botao abrir = new Botao("Abrir", new AbrirPortaCommand(c));
+        Botao fechar = new Botao("Fechar", new FecharPortaCommand(c));
+
+        return new PainelCabine(botoesAndar, abrir, fechar);
     }
 
     public List<BotoeiraPavimento> criarBotoeiras(CentralDeComando c, int ultimoAndar) {
-        throw new UnsupportedOperationException("TODO Caio");
+        List<BotoeiraPavimento> botoeiras = new ArrayList<>();
+
+        for (int andar = 0; andar <= ultimoAndar; andar++) {
+            boolean ehTerreo = andar == 0;
+            boolean ehUltimoAndar = andar == ultimoAndar;
+
+            Botao subir = null;
+            Botao descer = null;
+
+            if (!ehUltimoAndar) {
+                Comando comando = new ChamadaPavimentoCommand(c, andar, Direcao.SUBIR);
+                subir = new Botao("↑", comando);
+            }
+            if (!ehTerreo) {
+                Comando comando = new ChamadaPavimentoCommand(c, andar, Direcao.DESCER);
+                descer = new Botao("↓", comando);
+            }
+
+            botoeiras.add(new BotoeiraPavimento(andar, subir, descer));
+        }
+
+        return botoeiras;
     }
 }

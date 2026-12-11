@@ -1,6 +1,8 @@
 // RESPONSÁVEL: Caio — Command
 package domain.comando;
 
+import domain.excecao.BotaoInexistenteException;
+
 /**
  * Botoeira de um pavimento (item k). O térreo não tem ↓ e o topo não tem ↑:
  * o botão ausente é null e pressioná-lo → BotaoInexistenteException.
@@ -18,10 +20,17 @@ public class BotoeiraPavimento {
     }
 
     public void pressionarSubir() {
-        throw new UnsupportedOperationException("TODO Caio");
+        pressionar(botaoSubir, "botão ↑");
     }
 
     public void pressionarDescer() {
-        throw new UnsupportedOperationException("TODO Caio");
+        pressionar(botaoDescer, "botão ↓");
+    }
+
+    private void pressionar(Botao botao, String descricao) {
+        if (botao == null) {
+            throw new BotaoInexistenteException("Não existe " + descricao + " no andar " + andar);
+        }
+        botao.pressionar();
     }
 }

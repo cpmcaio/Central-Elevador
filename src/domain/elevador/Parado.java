@@ -14,7 +14,7 @@ public class Parado extends ElevadorState {
 
     public Parado(Elevador elevador) {
         super(elevador);
-        this.passosRestantes = elevador.getParametros().passosPortaAberta();
+        reiniciarEspera();
     }
 
     @Override
@@ -26,25 +26,12 @@ public class Parado extends ElevadorState {
             passosRestantes--;
             return;
         }
-        Optional<Integer> destino = elevador.proximoDestino();
-        if (destino.isEmpty()) {
-            return;
-        }
-        int andar = elevador.getAndarAtual();
-        if (destino.get() > andar) {
-            elevador.mudarEstado(new Subindo(elevador));
-        } else if (destino.get() < andar) {
-            elevador.mudarEstado(new Descendo(elevador));
-        } else {
-            // Chamada para o andar em que já está: atende e recomeça a espera.
-            elevador.atenderAndarAtual();
-            passosRestantes = elevador.getParametros().passosPortaAberta();
-        }
+        partir();
     }
 
     @Override
     public boolean abrirPorta() {
-        passosRestantes = elevador.getParametros().passosPortaAberta();
+        reiniciarEspera();
         return true;
     }
 
@@ -59,7 +46,7 @@ public class Parado extends ElevadorState {
 
     @Override
     public void aoEntrar() {
-        passosRestantes = elevador.getParametros().passosPortaAberta();
+        reiniciarEspera();
         elevador.abrirPortaInterna();
         elevador.atenderAndarAtual();
     }
@@ -72,5 +59,27 @@ public class Parado extends ElevadorState {
     @Override
     public StatusElevador obterStatus() {
         return StatusElevador.PARADO;
+    }
+
+    /** A espera acabou: decide o sentido pelo destino da estratégia e parte. */
+    private void partir() {
+        Optional<Integer> destino = elevador.proximoDestino();
+        if (destino.isEmpty()) {
+            return;
+        }
+        int andar = elevador.getAndarAtual();
+        if (destino.get() > andar) {
+            elevador.mudarEstado(new Subindo(elevador));
+        } else if (destino.get() < andar) {
+            elevador.mudarEstado(new Descendo(elevador));
+        } else {
+            // Chamada para o andar em que já está: atende e recomeça a espera.
+            elevador.atenderAndarAtual();
+            reiniciarEspera();
+        }
+    }
+
+    private void reiniciarEspera() {
+        passosRestantes = elevador.getParametros().passosPortaAberta();
     }
 }

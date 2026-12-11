@@ -10,7 +10,7 @@ import domain.elevador.TipoEvento;
 import domain.observer.ElevadorObserver;
 
 /**
- * Observer — ConcreteSubscriber. Desenha a caixa do PDF (itens i, j):
+ * Observer — ConcreteSubscriber.
  * lista de requisições em cima, status e andar embaixo. A caixa cresce se o texto não couber.
  */
 public class Painel implements ElevadorObserver {
@@ -34,18 +34,26 @@ public class Painel implements ElevadorObserver {
             return;
         }
         String requisicoes = formatarRequisicoes(s.requisicoes());
-        String situacao = "%-10s [ %d ]".formatted(s.status().getRotulo(), s.andarAtual());
+        String situacao = formatarSituacao(s);
+        console.exibir(desenharCaixa(requisicoes, situacao));
+    }
 
+    private String formatarSituacao(SituacaoElevador s) {
+        return "%-10s [ %d ]".formatted(s.status().getRotulo(), s.andarAtual());
+    }
+
+    /** Monta a caixa; a largura cresce se algum dos dois textos não couber. */
+    private String desenharCaixa(String requisicoes, String situacao) {
         int largura = Math.max(LARGURA_MINIMA, Math.max(requisicoes.length(), situacao.length()));
         String borda = "+" + "-".repeat(largura + 2) + "+";
         String linha = "| %-" + largura + "s |";
 
-        console.exibir(String.join("\n",
+        return String.join("\n",
                 borda,
                 linha.formatted(requisicoes),
                 borda,
                 linha.formatted(situacao),
-                borda));
+                borda);
     }
 
     private String formatarRequisicoes(List<Requisicao> r) {

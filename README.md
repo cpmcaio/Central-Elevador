@@ -128,7 +128,7 @@ Cada arquivo de `cenarios/` demonstra um grupo de requisitos (`acao;arg1;arg2`, 
 ## Documentação
 
 - Diagrama de classes: [docs/diagrama-de-classes.puml](docs/diagrama-de-classes.puml)
-  ([SVG](docs/diagrama-de-classes.svg), [PNG](docs/diagrama-de-classes.png))
+  ([SVG](docs/diagrama-de-classes.svg))
 
 ## Estrutura
 

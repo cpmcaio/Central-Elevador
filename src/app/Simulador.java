@@ -37,8 +37,11 @@ import ui.console.Painel;
 public class Simulador {
 
     private static final int LIMITE_ATE_PARAR = 500;
-    /** Pausa entre as partes (com contagem na tela) e a cada andar percorrido. */
-    private static final int SEGUNDOS_DE_PAUSA = 3;
+    /**
+     * Pausa entre as partes e a cada andar percorrido, para dar tempo de ler o painel.
+     * Padrão: 1 s. Para rodar sem pausa: java -Dpausa=0 -cp bin app.Main
+     */
+    private static final int SEGUNDOS_DE_PAUSA = Math.max(0, Integer.getInteger("pausa", 1));
 
     private final Configuracao config;
     private final Console console;
@@ -97,13 +100,20 @@ public class Simulador {
                 if (primeiraParte) {
                     primeiraParte = false;
                 } else {
-                    contagemRegressiva();
+                    esperar(SEGUNDOS_DE_PAUSA);
                 }
                 console.exibir("");
                 console.exibir("=== " + a.argumentos().get(0) + " ===");
             }
             case NOVO_ELEVADOR -> novoElevador();
-            case CABINE -> painel(a).pressionarAndar(inteiro(a, 0));
+            case CABINE -> {
+                int andar = inteiro(a, 0);
+                painel(a).pressionarAndar(andar);
+                // Em emergência o estado recusa a chamada sem notificar: avisa aqui para o cenário mostrar.
+                if (elevador.getStatus() == StatusElevador.EMERGENCIA) {
+                    console.exibir("  Chamada ao andar " + andar + " recusada: elevador em emergência");
+                }
+            }
             case PAVIMENTO -> {
                 Direcao d = direcao(a, 1);
                 BotoeiraPavimento b = botoeira(a, inteiro(a, 0));
@@ -117,7 +127,7 @@ public class Simulador {
             case FECHAR -> painel(a).pressionarFechar();
             case PASSOS -> {
                 int n = inteiro(a, 0);
-                central(a);
+                central(a); // lança CenarioInvalidoException se não houver NOVO_ELEVADOR
                 for (int i = 0; i < n; i++) {
                     passoComPausa();
                 }
@@ -165,15 +175,6 @@ public class Simulador {
         central.passo();
         if (elevador.getAndarAtual() != andarAntes) {
             esperar(SEGUNDOS_DE_PAUSA);
-        }
-    }
-
-    /** Mostra "Próxima parte em 3... 2... 1..." uma linha por segundo. */
-    private void contagemRegressiva() {
-        console.exibir("");
-        for (int segundos = SEGUNDOS_DE_PAUSA; segundos >= 1; segundos--) {
-            console.exibir("  Próxima parte em " + segundos + "...");
-            esperar(1);
         }
     }
 

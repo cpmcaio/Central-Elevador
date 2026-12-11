@@ -12,7 +12,7 @@ CABINE;2
 # ABRIR reinicia a espera da porta (passosPortaAberta = 1): o passo seguinte ainda não parte
 ABRIR
 PASSOS;1
-# FECHAR antecipa a partida: o próximo passo já mostra "Subindo [0]" (f: partiu com a porta fechada)
+# FECHAR antecipa a partida: o próximo passo já parte, de porta fechada (f)
 FECHAR
 PASSOS;1
 # g: em movimento ABRIR e FECHAR são ignorados e o painel segue progressivo: Subindo [1], Subindo [2]

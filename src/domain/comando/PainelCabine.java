@@ -1,33 +1,33 @@
-// RESPONSÁVEL: Caio — Command
 package domain.comando;
 
-import java.util.Map;
+import java.util.List;
 
-/**
- * Painel de botões da cabine (itens b, c). Andar sem botão →
- * BotaoInexistenteException.
- */
+import domain.excecao.BotaoInexistenteException;
+
 public class PainelCabine {
 
-    private final Map<Integer, Botao> botoesAndar;
+    private final List<Botao> botoesAndar;
     private final Botao botaoAbrir;
     private final Botao botaoFechar;
 
-    public PainelCabine(Map<Integer, Botao> botoesAndar, Botao botaoAbrir, Botao botaoFechar) {
-        this.botoesAndar = Map.copyOf(botoesAndar);
+    public PainelCabine(List<Botao> botoesAndar, Botao botaoAbrir, Botao botaoFechar) {
+        this.botoesAndar = List.copyOf(botoesAndar);
         this.botaoAbrir = botaoAbrir;
         this.botaoFechar = botaoFechar;
     }
 
     public void pressionarAndar(int andar) {
-        throw new UnsupportedOperationException("TODO Caio");
+        if (andar < 0 || andar >= botoesAndar.size()) {
+            throw new BotaoInexistenteException("Não existe botão para o andar " + andar + " na cabine");
+        }
+        botoesAndar.get(andar).pressionar();
     }
 
     public void pressionarAbrir() {
-        throw new UnsupportedOperationException("TODO Caio");
+        botaoAbrir.pressionar();
     }
 
     public void pressionarFechar() {
-        throw new UnsupportedOperationException("TODO Caio");
+        botaoFechar.pressionar();
     }
 }

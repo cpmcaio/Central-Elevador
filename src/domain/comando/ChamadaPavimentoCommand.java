@@ -1,9 +1,7 @@
 // RESPONSÁVEL: Caio — Command
 package domain.comando;
-
-import java.util.Objects;
-
 import domain.elevador.Direcao;
+import domain.elevador.Requisicao;
 
 /** Command — ConcreteCommand. Botão ↑/↓ do pavimento: registra Requisicao(andar, PAVIMENTO, direcao). */
 public class ChamadaPavimentoCommand implements Comando {
@@ -13,13 +11,14 @@ public class ChamadaPavimentoCommand implements Comando {
     private final Direcao direcao;
 
     public ChamadaPavimentoCommand(CentralDeComando central, int andar, Direcao direcao) {
-        this.central = Objects.requireNonNull(central, "central");
+        this.central = central;
         this.andar = andar;
-        this.direcao = Objects.requireNonNull(direcao, "direcao");
+        this.direcao = direcao;
     }
 
     @Override
     public void executar() {
-        throw new UnsupportedOperationException("TODO Caio");
+        Requisicao requisicao = Requisicao.doPavimento(andar, direcao);
+        central.registrarRequisicao(requisicao);
     }
 }

@@ -74,7 +74,7 @@ public class Simulador {
         metricas = new ColetorDeMetricas();
         elevador.assinar(new Painel(console));
         elevador.assinar(metricas);
-        analisador = new AnalisadorDeDemanda(Estrategias.todas());
+        analisador = new AnalisadorDeDemanda(List.copyOf(Estrategias.todas().values()));
         central = new CentralDeComando(elevador, analisador);
         recomendado = null;
         painelCabine = null;

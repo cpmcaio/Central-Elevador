@@ -1,6 +1,5 @@
 package app;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -60,8 +59,6 @@ public class Simulador {
                 aplicar(a);
             } catch (ElevadorException e) {
                 console.exibir("  ✗ " + e.getMessage());
-            } catch (UnsupportedOperationException e) {
-                console.exibir("  … não implementado: " + e.getMessage());
             }
         }
     }
@@ -74,7 +71,8 @@ public class Simulador {
         metricas = new ColetorDeMetricas();
         elevador.assinar(new Painel(console));
         elevador.assinar(metricas);
-        analisador = new AnalisadorDeDemanda(List.copyOf(Estrategias.todas().values()));
+        analisador = new AnalisadorDeDemanda(
+                config.estrategiasAnalise().stream().map(Estrategias::porNome).toList());
         central = new CentralDeComando(elevador, analisador);
         recomendado = null;
         painelCabine = null;
@@ -95,20 +93,19 @@ public class Simulador {
                 console.exibir("=== " + a.argumentos().get(0) + " ===");
             }
             case NOVO_ELEVADOR -> novoElevador();
-            case CABINE -> painel(a).pressionarAndar(inteiro(a, 0));
+            case CABINE -> painel(a).pressionarAndar(a.inteiro(0));
             case PAVIMENTO -> {
-                Direcao d = direcao(a, 1);
-                BotoeiraPavimento b = botoeira(a, inteiro(a, 0));
-                switch (d) {
-                    case SUBIR -> b.pressionarSubir();
-                    case DESCER -> b.pressionarDescer();
-                    case NENHUMA -> throw new CenarioInvalidoException("use SUBIR ou DESCER", a.linha());
+                BotoeiraPavimento b = botoeira(a, a.inteiro(0));
+                if (a.direcao(1) == Direcao.SUBIR) {
+                    b.pressionarSubir();
+                } else {
+                    b.pressionarDescer();
                 }
             }
             case ABRIR -> painel(a).pressionarAbrir();
             case FECHAR -> painel(a).pressionarFechar();
             case PASSOS -> {
-                int n = inteiro(a, 0);
+                int n = a.inteiro(0);
                 for (int i = 0; i < n; i++) {
                     central(a).passo();
                 }
@@ -164,15 +161,13 @@ public class Simulador {
         central(a);
         int ultimoAndar = config.parametros().ultimoAndar();
         int mascara = 0;
-        List<Integer> andares = new ArrayList<>();
-        for (String texto : a.argumentos().get(0).split("\\|")) {
-            int andar = converterInteiro(texto.trim(), a);
+        List<Integer> andares = a.andares(0);
+        for (int andar : andares) {
             if (andar < 0 || andar > ultimoAndar) {
                 throw new AndarInvalidoException(
                         "Andar inválido no alarme: " + andar + " (o prédio vai de 0 a " + ultimoAndar + ")");
             }
             mascara |= 1 << andar;
-            andares.add(andar);
         }
         moduloIncendio.escreverRegistrador(ModuloIncendioFabricanteX.REG_ZONAS, mascara);
         moduloIncendio.escreverRegistrador(ModuloIncendioFabricanteX.REG_STATUS, 1);
@@ -190,42 +185,15 @@ public class Simulador {
 
     private PainelCabine painel(AcaoCenario a) {
         central(a);
-        if (painelCabine == null) {
-            throw new UnsupportedOperationException("painel de cabine não montado (ConfiguradorDePaineis)");
-        }
         return painelCabine;
     }
 
     /** As botoeiras vêm indexadas pelo andar (ver ConfiguradorDePaineis). */
     private BotoeiraPavimento botoeira(AcaoCenario a, int andar) {
         central(a);
-        if (botoeiras.isEmpty()) {
-            throw new UnsupportedOperationException("botoeiras não montadas (ConfiguradorDePaineis)");
-        }
         if (andar < 0 || andar >= botoeiras.size()) {
             throw new BotaoInexistenteException("Não existe botoeira no andar " + andar);
         }
         return botoeiras.get(andar);
-    }
-
-    private static int inteiro(AcaoCenario a, int indice) {
-        return converterInteiro(a.argumentos().get(indice), a);
-    }
-
-    private static int converterInteiro(String texto, AcaoCenario a) {
-        try {
-            return Integer.parseInt(texto);
-        } catch (NumberFormatException e) {
-            throw new CenarioInvalidoException("número esperado: '" + texto + "'", a.linha());
-        }
-    }
-
-    private static Direcao direcao(AcaoCenario a, int indice) {
-        String texto = a.argumentos().get(indice);
-        try {
-            return Direcao.valueOf(texto.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new CenarioInvalidoException("direção inválida: '" + texto + "' (use SUBIR ou DESCER)", a.linha());
-        }
     }
 }

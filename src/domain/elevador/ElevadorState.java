@@ -43,4 +43,7 @@ public abstract class ElevadorState {
     }
 
     public abstract StatusElevador obterStatus();
+
+    /** Tipo do evento notificado quando o elevador entra neste estado. */
+    public abstract TipoEvento eventoDeEntrada();
 }

@@ -26,26 +26,27 @@ import ui.console.Console;
 
 /**
  * Ponto de entrada. Lê config.csv e cenarios/*.csv (ordem alfabética) e entrega ao Simulador.
+ * Procura os arquivos na pasta dada como primeiro argumento (padrão: a pasta atual).
  * Único lugar do código que conhece System.out.
  */
 public final class Main {
 
-    private static final Path ARQUIVO_CONFIG = Path.of("config.csv");
-    private static final Path PASTA_CENARIOS = Path.of("cenarios");
     private static final Set<String> CHAVES = Set.of(
-            "ultimoAndar", "passosPortaAberta", "andarRetorno", "andarAlternativo", "estrategia");
+            "ultimoAndar", "passosPortaAberta", "andarRetorno", "andarAlternativo", "estrategia",
+            "estrategiasAnalise");
 
     private Main() {
     }
 
     public static void main(String[] args) {
         Console console = new Console(System.out);
-        Path arquivoAtual = ARQUIVO_CONFIG;
+        Path pasta = Path.of(args.length > 0 ? args[0] : ".");
+        Path arquivoAtual = pasta.resolve("config.csv");
         Configuracao config;
         List<AcaoCenario> acoes = new ArrayList<>();
         try {
-            config = lerConfiguracao(ARQUIVO_CONFIG);
-            for (Path arquivo : listarCenarios()) {
+            config = lerConfiguracao(arquivoAtual);
+            for (Path arquivo : listarCenarios(pasta.resolve("cenarios"))) {
                 arquivoAtual = arquivo;
                 acoes.addAll(LeitorCSV.ler(arquivo, Main::converterAcao));
             }
@@ -83,7 +84,24 @@ public final class Main {
         } catch (ConfiguracaoInvalidaException e) {
             throw new ConfiguracaoInvalidaException(e.getMessage(), estrategia.linha());
         }
-        return new Configuracao(parametros, estrategia.valor());
+        return new Configuracao(parametros, estrategia.valor(), lerEstrategiasAnalise(entradas, estrategia));
+    }
+
+    /** Chave opcional, com nomes separados por vírgula; ausente = todas as estratégias. */
+    private static List<String> lerEstrategiasAnalise(Map<String, Entrada> entradas, Entrada estrategia) {
+        Entrada e = entradas.get("estrategiasAnalise");
+        if (e == null) {
+            return List.copyOf(Estrategias.todas().keySet());
+        }
+        List<String> nomes = new ArrayList<>();
+        for (String nome : e.valor().split(",")) {
+            try {
+                nomes.add(Estrategias.porNome(nome).nome());
+            } catch (ConfiguracaoInvalidaException ex) {
+                throw new ConfiguracaoInvalidaException(ex.getMessage(), e.linha());
+            }
+        }
+        return nomes;
     }
 
     private static Entrada converterEntrada(String[] campos, int linha) {
@@ -112,14 +130,14 @@ public final class Main {
 
     // ------------------------------ cenarios/*.csv ------------------------------
 
-    private static List<Path> listarCenarios() {
-        try (Stream<Path> arquivos = Files.list(PASTA_CENARIOS)) {
+    private static List<Path> listarCenarios(Path pastaCenarios) {
+        try (Stream<Path> arquivos = Files.list(pastaCenarios)) {
             return arquivos
                     .filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".csv"))
                     .sorted()
                     .toList();
         } catch (IOException e) {
-            throw new UncheckedIOException("Não foi possível listar " + PASTA_CENARIOS, e);
+            throw new UncheckedIOException("Não foi possível listar " + pastaCenarios, e);
         }
     }
 

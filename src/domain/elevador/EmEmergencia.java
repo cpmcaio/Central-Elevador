@@ -66,6 +66,11 @@ public class EmEmergencia extends ElevadorState {
         return StatusElevador.EMERGENCIA;
     }
 
+    @Override
+    public TipoEvento eventoDeEntrada() {
+        return TipoEvento.EMERGENCIA;
+    }
+
     /**
      * Andar de retorno; se ele está afetado, o alternativo.
      * Se os dois estão afetados, mantém o alternativo: é o único destino seguro

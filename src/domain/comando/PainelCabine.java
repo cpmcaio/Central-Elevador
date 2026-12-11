@@ -1,9 +1,11 @@
 package domain.comando;
 
 import java.util.List;
+import java.util.Objects;
 
 import domain.excecao.BotaoInexistenteException;
 
+/** Painel da cabine (itens b, c): um botão por andar e os botões abrir e fechar porta. */
 public class PainelCabine {
 
     private final List<Botao> botoesAndar;
@@ -12,8 +14,8 @@ public class PainelCabine {
 
     public PainelCabine(List<Botao> botoesAndar, Botao botaoAbrir, Botao botaoFechar) {
         this.botoesAndar = List.copyOf(botoesAndar);
-        this.botaoAbrir = botaoAbrir;
-        this.botaoFechar = botaoFechar;
+        this.botaoAbrir = Objects.requireNonNull(botaoAbrir, "botaoAbrir");
+        this.botaoFechar = Objects.requireNonNull(botaoFechar, "botaoFechar");
     }
 
     public void pressionarAndar(int andar) {

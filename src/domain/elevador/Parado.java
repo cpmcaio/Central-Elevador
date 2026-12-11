@@ -73,4 +73,9 @@ public class Parado extends ElevadorState {
     public StatusElevador obterStatus() {
         return StatusElevador.PARADO;
     }
+
+    @Override
+    public TipoEvento eventoDeEntrada() {
+        return TipoEvento.CHEGADA;
+    }
 }

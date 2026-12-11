@@ -57,5 +57,10 @@ public abstract class EmMovimento extends ElevadorState {
         return false;
     }
 
+    @Override
+    public TipoEvento eventoDeEntrada() {
+        return TipoEvento.PARTIDA;
+    }
+
     protected abstract Direcao direcao();
 }

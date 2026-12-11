@@ -1,5 +1,7 @@
 package domain.comando;
 
+import java.util.Objects;
+
 import domain.elevador.Requisicao;
 
 public class ChamarAndarCabineCommand implements Comando {
@@ -8,7 +10,7 @@ public class ChamarAndarCabineCommand implements Comando {
     private final int andar;
 
     public ChamarAndarCabineCommand(CentralDeComando central, int andar) {
-        this.central = central;
+        this.central = Objects.requireNonNull(central, "central");
         this.andar = andar;
     }
 

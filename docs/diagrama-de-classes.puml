@@ -1,7 +1,7 @@
 @startuml diagrama-de-classes
 title
   <b>Central de Comando de Elevador</b> — Diagrama de Classes
-  Equipe 4 (Caio, Luís Eduardo e Igor) · Padrões de Projeto de Software · IFPB
+  Equipe 6 (Caio, Luís Eduardo e Igor) · Padrões de Projeto de Software · IFPB
 end title
 
 set namespaceSeparator none
@@ -71,11 +71,15 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
   class Configuracao <<record>> {
     + parametros : ParametrosElevador
     + estrategiaInicial : String
+    + estrategiasAnalise : List<String>
   }
   class AcaoCenario <<record>> {
     + tipo : TipoAcao
     + argumentos : List<String>
     + linha : int
+    + inteiro(indice : int) : int
+    + direcao(indice : int) : Direcao
+    + andares(indice : int) : List<Integer>
   }
   enum TipoAcao {
     TITULO
@@ -188,6 +192,9 @@ package "Exceções" as pExc #FBE9E7 {
     - linha : int
     + CenarioInvalidoException(mensagem : String, linha : int)
     + getLinha() : int
+  }
+  class RequisicaoInvalidaException {
+    + RequisicaoInvalidaException(mensagem : String)
   }
   class AnaliseIndisponivelException {
     + AnaliseIndisponivelException(mensagem : String)
@@ -352,6 +359,7 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + aoEntrar() : void
     + aoSair() : void
     + {abstract} obterStatus() : StatusElevador
+    + {abstract} eventoDeEntrada() : TipoEvento
   }
   class Parado <<ConcreteState>> {
     - passosRestantes : int
@@ -362,12 +370,14 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + aoEntrar() : void
     + aoSair() : void
     + obterStatus() : StatusElevador
+    + eventoDeEntrada() : TipoEvento
   }
   abstract class EmMovimento {
     # EmMovimento(elevador : Elevador)
     + passo() : void
     + abrirPorta() : boolean
     + fecharPorta() : boolean
+    + eventoDeEntrada() : TipoEvento
     # {abstract} direcao() : Direcao
   }
   class Subindo <<ConcreteState>> {
@@ -387,6 +397,7 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + aceitarRequisicao(r : Requisicao) : boolean
     + aoEntrar() : void
     + obterStatus() : StatusElevador
+    + eventoDeEntrada() : TipoEvento
     - escolherDestino() : int
   }
 }
@@ -452,6 +463,11 @@ Simulador ..> ConfiguradorDePaineis : monta
 Simulador -right-> PainelCabine : pressiona
 Simulador --> BotoeiraPavimento : pressiona
 Simulador --> CentralDeComando : passo / analisar
+Simulador ..> Elevador : cria
+Simulador ..> Painel : assina
+Simulador ..> Console
+Simulador ..> Estrategias : porNome
+Simulador ..> ModuloIncendioAdapter : cria
 Simulador ..> ModuloIncendioFabricanteX : simula alarme
 Configuracao *-- ParametrosElevador
 
@@ -505,6 +521,7 @@ AnalisadorDeDemanda .up.> Elevador : cria gêmeo
 AnalisadorDeDemanda ..> Snapshot : guarda sem ler
 AnalisadorDeDemanda ..> ColetorDeMetricas : mede o gêmeo
 AnalisadorDeDemanda ..> ResultadoAnalise : <<create>>
+AnalisadorDeDemanda ..> SensorDeEmergencia : inativo()
 
 ' --- Adapter (abaixo do Elevador)
 Elevador -down-> "1" SensorDeEmergencia : sensor
@@ -516,6 +533,7 @@ ElevadorException <|-- AndarInvalidoException
 ElevadorException <|-- BotaoInexistenteException
 ElevadorException <|-- ConfiguracaoInvalidaException
 ElevadorException <|-- CenarioInvalidoException
+ElevadorException <|-- RequisicaoInvalidaException
 ElevadorException <|-- AnaliseIndisponivelException
 
 ' --- Posicionamento (ligações invisíveis só para organizar o desenho)

@@ -44,6 +44,7 @@ Simulador (ANALISAR)
   → AnalisadorDeDemanda.recomendar(resultados)       // menos pavimentos; empate: menos paradas
 ```
 
+As estratégias comparadas vêm da chave `estrategiasAnalise` do `config.csv` (se ausente, todas as registradas).
 No cenário base do PDF, o resultado é FCFS 16, SSTF 10 e SCAN 12; a recomendação é SSTF. O `METRICAS` logo
 depois do `ANALISAR` mostra 0, o que prova que o elevador real não se moveu.
 

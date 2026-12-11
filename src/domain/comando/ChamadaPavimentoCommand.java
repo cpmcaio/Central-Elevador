@@ -1,5 +1,8 @@
 // RESPONSÁVEL: Caio — Command
 package domain.comando;
+
+import java.util.Objects;
+
 import domain.elevador.Direcao;
 import domain.elevador.Requisicao;
 
@@ -11,9 +14,9 @@ public class ChamadaPavimentoCommand implements Comando {
     private final Direcao direcao;
 
     public ChamadaPavimentoCommand(CentralDeComando central, int andar, Direcao direcao) {
-        this.central = central;
+        this.central = Objects.requireNonNull(central, "central");
         this.andar = andar;
-        this.direcao = direcao;
+        this.direcao = Objects.requireNonNull(direcao, "direcao");
     }
 
     @Override

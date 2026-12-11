@@ -5,6 +5,10 @@ import java.util.List;
 
 import domain.elevador.Direcao;
 
+/**
+ * Command — Client. Monta os botões e liga cada um ao seu comando concreto, com a central como receptor.
+ * É o único lugar que faz {@code new} dos comandos.
+ */
 public class ConfiguradorDePaineis {
 
     public PainelCabine criarPainelCabine(CentralDeComando c, int ultimoAndar) {

@@ -3,6 +3,7 @@ package domain.escalonamento;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import domain.excecao.ConfiguracaoInvalidaException;
@@ -34,7 +35,7 @@ public final class Estrategias {
     public static EstrategiaEscalonamento porNome(String nome) {
         String chave = "";
         if (nome != null) {
-            chave = nome.trim().toUpperCase();
+            chave = nome.trim().toUpperCase(Locale.ROOT);
         }
 
         EstrategiaEscalonamento e = TODAS.get(chave);

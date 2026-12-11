@@ -1,0 +1,21 @@
+# RESPONSÁVEL: Caio — Strategy (item l)
+# Item l: subindo, o elevador passa por todos os pavimentos requisitados acima antes de descer.
+# Usa só o SCAN (estratégia do config.csv; sem ESTRATEGIA;...). Parte do andar 2.
+TITULO;Item l — SCAN prioriza a subida: atende os andares acima, vai ao extremo, inverte e só então desce
+NOVO_ELEVADOR
+CABINE;2
+ATE_PARAR
+METRICAS
+# pedidos: 1 (abaixo), 7 e 4 (acima), 5↓ (acima, chamada externa de descida)
+CABINE;1
+CABINE;7
+CABINE;4
+PAVIMENTO;5;DESCER
+# começa a subir; o 1 (abaixo) só é atendido na descida
+PASSOS;2
+# chamada nova no meio da subida, ainda à frente do elevador: entra no mesmo percurso
+CABINE;6
+# esperado: sobe parando em 4, 5, 6 e 7, vai ao extremo 9, inverte sem abrir a porta e desce até o 1
+ATE_PARAR
+# esperado: 7 + 8 = 15 pavimentos (2→9 sobe 7, 9→1 desce 8) e 5 paradas
+METRICAS

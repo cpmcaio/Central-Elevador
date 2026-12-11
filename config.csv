@@ -4,3 +4,4 @@ passosPortaAberta;1
 andarRetorno;0
 andarAlternativo;1
 estrategia;SCAN
+estrategiasAnalise;FCFS,SSTF,SCAN

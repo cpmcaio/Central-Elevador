@@ -61,6 +61,11 @@ saída do `Parado`.
 - **A porta não é um State.** É um `StatusPorta` dentro do `Elevador`, alterado só pelos estados em `aoEntrar()`
   e `aoSair()`. Com duas máquinas de estado (movimento e porta), seria possível mover com a porta aberta.
   Aqui a regra "parado ⇒ porta aberta; em movimento ⇒ porta fechada" é garantida pela própria estrutura.
+  Para nenhum observador ver o status antigo com a porta já alterada, `mudarEstado()` troca o estado
+  **antes** de chamar `aoSair()` do anterior e `aoEntrar()` do novo; ao fechar a porta na partida, o evento
+  já sai como `SUBINDO` ou `DESCENDO`, nunca como `PARADO` com a porta fechada.
+- **Cada estado informa o evento da própria entrada** (`eventoDeEntrada()`: `CHEGADA`, `PARTIDA` ou
+  `EMERGENCIA`), então o `Elevador` não precisa de `switch` sobre o status para notificar.
 - **Os estados disparam as próprias transições** (`elevador.mudarEstado(...)`). A central não orquestra nada.
 - **O estado nunca conhece a estratégia.** `EmMovimento` chama `elevador.proximoDestino()` e o `Elevador`
   repassa à `EstrategiaEscalonamento`. State decide *o que fazer agora*; Strategy decide *para onde ir*.
@@ -77,7 +82,9 @@ saída do `Parado`.
 
 - **Ações ignoradas não são erro.** Em movimento, `abrirPorta()` e `fecharPorta()` devolvem `false`; parado sem
   pendências, `fecharPorta()` devolve `false`. A central apenas recebe o `false`.
-- `Elevador.registrarRequisicao()` lança `AndarInvalidoException` se o andar passa de `ultimoAndar`.
+- `Elevador.registrarRequisicao()` lança `AndarInvalidoException` se o andar é negativo ou passa de
+  `ultimoAndar`, `RequisicaoInvalidaException` se a origem não combina com a direção (cabine sem sentido;
+  pavimento sem ↑ nem ↓) e `BotaoInexistenteException` para ↑ no último andar e ↓ no térreo.
 - `Elevador.moverUmAndar()` lança `IllegalArgumentException` com `NENHUMA` e `IllegalStateException` se o
   movimento saísse do prédio. São erros de programação, que não devem ocorrer.
 - `Elevador.restaurar()` lança `AnaliseIndisponivelException` para um Snapshot em emergência.
@@ -87,7 +94,8 @@ saída do `Parado`.
 **"Por que não um `switch` sobre o status?"**
 Porque cada método do `Elevador` teria o mesmo `switch`, e um estado novo (como `EmEmergencia`, que veio
 depois) obrigaria a mexer em todos. Com o State, `EmEmergencia` foi uma classe nova e o `Elevador` só ganhou
-uma linha em `passo()`.
+uma linha em `passo()`. O único outro ponto que lista os estados é o `switch` de `restaurar()`, que recria o
+estado a partir do status guardado no Snapshot (Memento).
 
 **"Qual a diferença entre State e Strategy aqui?"**
 No State, o próprio objeto troca de estado conforme o que acontece (parou, partiu, alarme). Na Strategy, quem

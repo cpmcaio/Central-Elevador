@@ -10,6 +10,8 @@ import domain.emergencia.SensorDeEmergencia;
 import domain.escalonamento.EstrategiaEscalonamento;
 import domain.excecao.AnaliseIndisponivelException;
 import domain.excecao.AndarInvalidoException;
+import domain.excecao.BotaoInexistenteException;
+import domain.excecao.RequisicaoInvalidaException;
 import domain.observer.ElevadorObserver;
 
 /**
@@ -58,13 +60,26 @@ public class Elevador {
 
     /**
      * @return true se a requisição entrou na lista; false se o estado recusou ou se ela já existia
-     * @throws AndarInvalidoException se o andar está acima do último andar
+     * @throws AndarInvalidoException se o andar está fora do prédio
+     * @throws RequisicaoInvalidaException se a origem não combina com a direção
+     * @throws BotaoInexistenteException para ↑ no último andar ou ↓ no térreo
      */
     public boolean registrarRequisicao(Requisicao r) {
         Objects.requireNonNull(r, "requisicao");
-        if (r.andar() > parametros.ultimoAndar()) {
+        int ultimoAndar = parametros.ultimoAndar();
+        if (r.andar() < 0 || r.andar() > ultimoAndar) {
             throw new AndarInvalidoException(
-                    "Andar inválido: " + r.andar() + " (o prédio vai de 0 a " + parametros.ultimoAndar() + ")");
+                    "Andar inválido: " + r.andar() + " (o prédio vai de 0 a " + ultimoAndar + ")");
+        }
+        if ((r.origem() == Origem.CABINE) != (r.direcao() == Direcao.NENHUMA)) {
+            throw new RequisicaoInvalidaException(
+                    "Chamada da cabine não tem sentido; chamada de pavimento é SUBIR ou DESCER");
+        }
+        if (r.direcao() == Direcao.SUBIR && r.andar() == ultimoAndar) {
+            throw new BotaoInexistenteException("Não existe botão ↑ no andar " + r.andar());
+        }
+        if (r.direcao() == Direcao.DESCER && r.andar() == 0) {
+            throw new BotaoInexistenteException("Não existe botão ↓ no andar 0");
         }
         if (!estado.aceitarRequisicao(r) || pendentes.contains(r)) {
             return false;
@@ -159,17 +174,17 @@ public class Elevador {
 
     // ============ usados só pelos estados (package-private) ============
 
-    /** Troca de estado: aoSair do atual, troca, aoEntrar do novo e notifica. */
+    /**
+     * Troca de estado: o novo passa a valer antes de aoSair() e aoEntrar(), para que nenhum
+     * observador veja o status antigo com a porta já alterada (ex.: PARADO com porta fechada).
+     */
     void mudarEstado(ElevadorState novo) {
         Objects.requireNonNull(novo, "estado");
-        estado.aoSair();
+        ElevadorState anterior = estado;
         estado = novo;
+        anterior.aoSair();
         estado.aoEntrar();
-        notificar(switch (novo.obterStatus()) {
-            case PARADO -> TipoEvento.CHEGADA;
-            case SUBINDO, DESCENDO -> TipoEvento.PARTIDA;
-            case EMERGENCIA -> TipoEvento.EMERGENCIA;
-        });
+        notificar(novo.eventoDeEntrada());
     }
 
     void moverUmAndar(Direcao d) {

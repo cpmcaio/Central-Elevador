@@ -1,13 +1,9 @@
 package domain.elevador;
 
-import java.util.Objects;
-
-import domain.excecao.AndarInvalidoException;
-
 /**
  * Pedido de parada. Chamadas da cabine não têm sentido (NENHUMA);
  * chamadas de pavimento são ↑ (SUBIR) ou ↓ (DESCER).
- * O limite superior do andar é verificado pelo Elevador, que conhece o prédio.
+ * O Elevador, que conhece o prédio, valida o andar e a coerência entre origem e direção.
  */
 public record Requisicao(int andar, Origem origem, Direcao direcao) {
 

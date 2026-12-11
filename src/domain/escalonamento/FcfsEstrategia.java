@@ -15,10 +15,14 @@ public class FcfsEstrategia implements EstrategiaEscalonamento {
         return "FCFS";
     }
 
-    /** O destino é o andar da requisição mais antiga; {@code pendentes} está na ordem de chegada. */
+    /** O destino é o andar da requisição mais antiga: a primeira da lista. */
     @Override
     public Optional<Integer> proximoDestino(int andarAtual, Direcao sentido, int ultimoAndar,
             List<Requisicao> pendentes) {
-        return pendentes.stream().findFirst().map(Requisicao::andar);
+        if (pendentes.isEmpty()) {
+            return Optional.empty();
+        }
+        Requisicao primeira = pendentes.get(0);
+        return Optional.of(primeira.andar());
     }
 }

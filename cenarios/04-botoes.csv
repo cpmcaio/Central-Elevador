@@ -1,2 +1,22 @@
 # RESPONSÁVEL: Caio — Command (itens b, c, k)
+# Todo botão é um Botao que executa um Comando na CentralDeComando. O Simulador só aperta botões.
 TITULO;Itens b, c, k — botões da cabine e dos pavimentos
+NOVO_ELEVADOR
+# b: vários botões de andar na cabine; a fila mostra 3 6 1
+CABINE;3
+CABINE;6
+CABINE;1
+# b: apertar um andar já pedido não cria pedido repetido: nenhuma caixa nova é impressa e a fila segue 3 6 1
+CABINE;3
+# c: ABRIR e FECHAR da cabine (parado: ABRIR reinicia a espera; FECHAR antecipa a partida)
+ABRIR
+FECHAR
+ATE_PARAR
+# k: botões ↑ e ↓ nos pavimentos; a fila mostra 5 e 8 (cada chamada vira uma requisição do pavimento)
+PAVIMENTO;5;SUBIR
+PAVIMENTO;8;DESCER
+ATE_PARAR
+# botões que não existem: andar 12 na cabine, ↓ no térreo, ↑ no topo → mensagem com ✗ e a simulação continua
+CABINE;12
+PAVIMENTO;0;DESCER
+PAVIMENTO;9;SUBIR

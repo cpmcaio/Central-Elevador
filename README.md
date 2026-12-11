@@ -13,8 +13,8 @@ Simulação em Java de uma central que controla um único elevador: painel da ca
 algoritmos de escalonamento trocáveis em execução, painel de status, análise de demanda e integração com a
 central de incêndio. Os dados da simulação vêm de arquivos CSV.
 
-> Em desenvolvimento. Esta é a base do projeto: todas as classes do diagrama existem e compilam;
-> as partes de cada integrante estão marcadas com `TODO`.
+> Todas as classes do diagrama estão implementadas. Os cenários de `cenarios/` demonstram cada requisito
+> e os documentos de `docs/padroes/` explicam cada padrão.
 
 ## Como executar
 

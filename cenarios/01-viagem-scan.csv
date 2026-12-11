@@ -1,4 +1,33 @@
-# RESPONSÁVEL: base — item a
-TITULO;Item a — elevador criado parado no térreo
+# RESPONSÁVEIS: Luís (State: d–h, o; Observer: i, j) e Caio (Command: b, c, k; Strategy: l)
+# Uma única viagem com SCAN, o protocolo principal (estratégia do config.csv).
+# O Painel (Observer) desenha a caixa a cada pedido, a cada andar percorrido e a cada chegada.
+# A porta aparece numa linha própria (Porta: Aberta / Porta: Fechada), fora da caixa do PDF.
+TITULO;Itens a a l, o — uma viagem completa com SCAN (protocolo principal)
+# a: o elevador é criado parado no térreo (0), de porta aberta
 NOVO_ELEVADOR
+# d, e: parado e sem pedidos, ele aguarda; FECHAR é ignorado (a porta nunca fecha parada) e nada é impresso
+FECHAR
+# b: vários andares pedidos na cabine; o 7 repetido não entra de novo na fila (7 2)
+CABINE;7
+CABINE;2
+CABINE;7
+# k: chamada externa no pavimento 4, botão ↑ (7 2 4)
+PAVIMENTO;4;SUBIR
+# c: ABRIR reinicia a espera da porta; FECHAR antecipa a partida
+ABRIR
+FECHAR
+# f, g: parte de porta fechada, subindo rumo ao 2: "Subindo [1]"
+PASSOS;2
+# g: em movimento, ABRIR e FECHAR são ignorados
+ABRIR
+FECHAR
+# h, i, j: no 2 a porta abre sozinha, o 2 sai da fila ("Atual [2]") e o elevador volta a subir
+PASSOS;3
+# l: chamada no 1 feita com o elevador no 2, subindo. O SCAN atende antes tudo o que está acima (4 e 7),
+#    vai até o extremo (9), inverte sem abrir a porta e só então desce ao 1 (i: andar regressivo)
+PAVIMENTO;1;SUBIR
+ATE_PARAR
+# o: sem pedidos, o elevador fica parado no 1; os passos extras não imprimem nada
+PASSOS;2
+# 0→9→1: 17 pavimentos percorridos e 4 paradas (2, 4, 7 e 1)
 METRICAS

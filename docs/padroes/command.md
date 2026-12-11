@@ -57,7 +57,7 @@ guardadas por andar, e o `Simulador` acha a do andar pelo índice.
 - **Botão inexistente é `null`, e pressioná-lo lança exceção.** A regra do térreo e do topo fica na montagem
   (`ConfiguradorDePaineis`); a botoeira só aplica o `null`.
 - **Sem cancelamento.** O PDF pede que cada pavimento acionado não possa ser cancelado: não há botão nem comando
-  de cancelar, e apertar um andar de novo não cria pedido repetido (cenário 04).
+  de cancelar, e apertar um andar de novo não cria pedido repetido (cenário 01).
 - **Retorno `boolean` da central.** `registrarRequisicao`, `abrirPorta` e `fecharPorta` informam se a ação valeu,
   mas os comandos descartam o resultado: um botão ignorado (ex.: `ABRIR` em movimento) não é erro.
 
@@ -65,7 +65,7 @@ guardadas por andar, e o `Simulador` acha a do andar pelo índice.
 
 - `BotaoInexistenteException` (filha de `ElevadorException`): cabine com andar fora do prédio, ↓ no térreo,
   ↑ no último andar, ou botoeira de um andar que não existe. O `Simulador` mostra a mensagem com `✗` e continua
-  (cenários 04 e 09).
+  (cenário 04).
 - `AndarInvalidoException`: o `Elevador` recusa uma requisição acima do último andar. Pelos botões isso não
   chega a ocorrer, porque o botão nem existe.
 

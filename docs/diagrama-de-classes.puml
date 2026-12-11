@@ -65,6 +65,8 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
     - aplicar(a : AcaoCenario) : void
     - passoComPausa() : void
     - esperar(segundos : int) : void
+    - avisarSeRecusada(andar : int) : void
+    - explicarBotaoDePorta(abrir : boolean) : void
   }
   class LeitorCSV <<utilitária>> {
     + {static} ler(arquivo : Path, conversor : ConversorDeLinha<T>) : List<T>

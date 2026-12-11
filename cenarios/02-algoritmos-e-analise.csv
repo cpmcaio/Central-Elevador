@@ -1,20 +1,24 @@
-# RESPONSÁVEL: Igor — Memento (item p)
-TITULO;Item p — análise de demanda: FCFS, SSTF e SCAN simulados sem mover o elevador
+# RESPONSÁVEIS: Caio (Strategy: m, n) e Igor (Memento: p)
+# Cenário-base do PDF: parado no 5, pedidos na ordem de chegada 8, 3↑, 1, 7↓.
+TITULO;Itens m, n, p — FCFS, SSTF e SCAN no cenário-base do PDF, análise de demanda e troca em execução
 NOVO_ELEVADOR
-# leva o elevador ao andar 5, como no cenário base do item m, e zera as métricas
+# leva o elevador ao 5 (com SCAN) e zera as métricas
 CABINE;5
 ATE_PARAR
 METRICAS
-# requisições na ordem de chegada do PDF (importa para o FCFS): 8, 3↑, 1, 7↓
+# pedidos na ordem de chegada do PDF (a ordem importa para o FCFS)
 CABINE;8
 PAVIMENTO;3;SUBIR
 CABINE;1
 PAVIMENTO;7;DESCER
-# simula as três estratégias num gêmeo restaurado do mesmo Snapshot (esperado: 16, 10, 12 → SSTF)
+# m, p: a análise roda FCFS, SSTF e SCAN num elevador gêmeo, restaurado do mesmo Snapshot (Memento).
+#       Esperado, como no PDF: FCFS 16, SSTF 10 e SCAN 12 → recomenda SSTF
 ANALISAR
-# o elevador real não se moveu durante a análise: 0 pavimentos
+# p: o elevador real não se moveu durante a análise: 0 pavimentos, ainda no 5 com a mesma fila
 METRICAS
+# n: troca a estratégia em tempo de execução (SCAN → SSTF), sem recriar o elevador nem alterar a central
 APLICAR_RECOMENDACAO
+# m: percurso real com SSTF, sempre o pedido mais próximo: 5→7→8→3→1
 ATE_PARAR
-# percurso real com a estratégia recomendada: 10 pavimentos
+# 10 pavimentos: igual ao SSTF do PDF e ao que a análise previu
 METRICAS

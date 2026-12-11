@@ -1,7 +1,9 @@
 package app;
 
 import java.io.IOException;
+import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -39,7 +41,8 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        Console console = new Console(System.out);
+        // Sempre UTF-8, em qualquer JDK (17+) e qualquer terminal ou IDE: acentos, ✗, ↑ e ↓ saem certos.
+        Console console = new Console(new PrintStream(System.out, true, StandardCharsets.UTF_8));
         Path arquivoAtual = ARQUIVO_CONFIG;
         Configuracao config;
         List<AcaoCenario> acoes = new ArrayList<>();

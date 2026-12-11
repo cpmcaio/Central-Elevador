@@ -16,6 +16,7 @@ import domain.elevador.Elevador;
 import domain.elevador.ParametrosElevador;
 import domain.elevador.StatusElevador;
 import domain.emergencia.ModuloIncendioAdapter;
+import domain.escalonamento.EstrategiaEscalonamento;
 import domain.escalonamento.Estrategias;
 import domain.excecao.AnaliseIndisponivelException;
 import domain.excecao.AndarInvalidoException;
@@ -108,23 +109,40 @@ public class Simulador {
             case NOVO_ELEVADOR -> novoElevador();
             case CABINE -> {
                 int andar = inteiro(a, 0);
-                painel(a).pressionarAndar(andar);
-                // Em emergência o estado recusa a chamada sem notificar: avisa aqui para o cenário mostrar.
-                if (elevador.getStatus() == StatusElevador.EMERGENCIA) {
-                    console.exibir("  Chamada ao andar " + andar + " recusada: elevador em emergência");
-                }
+                PainelCabine p = painel(a);
+                console.exibir("  Cabine: botão do andar " + andar);
+                p.pressionarAndar(andar);
+                avisarSeRecusada(andar);
             }
             case PAVIMENTO -> {
+                int andar = inteiro(a, 0);
                 Direcao d = direcao(a, 1);
-                BotoeiraPavimento b = botoeira(a, inteiro(a, 0));
+                BotoeiraPavimento b = botoeira(a, andar);
                 switch (d) {
-                    case SUBIR -> b.pressionarSubir();
-                    case DESCER -> b.pressionarDescer();
+                    case SUBIR -> {
+                        console.exibir("  Pavimento " + andar + ": botão ↑");
+                        b.pressionarSubir();
+                    }
+                    case DESCER -> {
+                        console.exibir("  Pavimento " + andar + ": botão ↓");
+                        b.pressionarDescer();
+                    }
                     case NENHUMA -> throw new CenarioInvalidoException("use SUBIR ou DESCER", a.linha());
                 }
+                avisarSeRecusada(andar);
             }
-            case ABRIR -> painel(a).pressionarAbrir();
-            case FECHAR -> painel(a).pressionarFechar();
+            case ABRIR -> {
+                PainelCabine p = painel(a);
+                console.exibir("  Cabine: botão abrir porta");
+                p.pressionarAbrir();
+                explicarBotaoDePorta(true);
+            }
+            case FECHAR -> {
+                PainelCabine p = painel(a);
+                console.exibir("  Cabine: botão fechar porta");
+                p.pressionarFechar();
+                explicarBotaoDePorta(false);
+            }
             case PASSOS -> {
                 int n = inteiro(a, 0);
                 central(a); // lança CenarioInvalidoException se não houver NOVO_ELEVADOR
@@ -133,7 +151,11 @@ public class Simulador {
                 }
             }
             case ATE_PARAR -> ateParar(a);
-            case ESTRATEGIA -> central(a).trocarEstrategia(Estrategias.porNome(a.argumentos().get(0)));
+            case ESTRATEGIA -> {
+                EstrategiaEscalonamento e = Estrategias.porNome(a.argumentos().get(0));
+                central(a).trocarEstrategia(e);
+                console.exibir("  Estratégia em uso: " + e.nome());
+            }
             case ANALISAR -> analisar(a);
             case APLICAR_RECOMENDACAO -> {
                 central(a);
@@ -141,6 +163,7 @@ public class Simulador {
                     throw new AnaliseIndisponivelException("Nenhuma recomendação: use ANALISAR antes");
                 }
                 central.trocarEstrategia(Estrategias.porNome(recomendado.estrategia()));
+                console.exibir("  Estratégia em uso: " + recomendado.estrategia());
             }
             case ALARME -> alarme(a);
             case NORMALIZAR -> {
@@ -166,6 +189,32 @@ public class Simulador {
                 throw new ElevadorException("ATE_PARAR: o elevador não parou em " + LIMITE_ATE_PARAR + " passos");
             }
             passoComPausa();
+        }
+    }
+
+    /** Em emergência o estado recusa a chamada sem notificar: avisa aqui para o cenário mostrar. */
+    private void avisarSeRecusada(int andar) {
+        if (elevador.getStatus() == StatusElevador.EMERGENCIA) {
+            console.exibir("  Chamada ao andar " + andar + " recusada: elevador em emergência");
+        }
+    }
+
+    /**
+     * Diz no console o efeito dos botões abrir/fechar porta (item c). Quem decide são os estados
+     * (Parado, EmMovimento, EmEmergencia); aqui só se descreve o resultado para quem assiste.
+     */
+    private void explicarBotaoDePorta(boolean abrir) {
+        StatusElevador status = elevador.getStatus();
+        if (status == StatusElevador.SUBINDO || status == StatusElevador.DESCENDO) {
+            console.exibir("    ignorado: em movimento a porta fica fechada");
+        } else if (status == StatusElevador.EMERGENCIA) {
+            console.exibir("    ignorado: elevador em emergência");
+        } else if (abrir) {
+            console.exibir("    a porta continua aberta e a espera para partir recomeça");
+        } else if (elevador.temPendencias()) {
+            console.exibir("    o elevador vai partir no próximo passo");
+        } else {
+            console.exibir("    ignorado: parado e sem pedidos, a porta fica aberta");
         }
     }
 

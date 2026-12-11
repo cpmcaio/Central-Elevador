@@ -65,11 +65,12 @@ saída do `Parado`.
 - **O estado nunca conhece a estratégia.** `EmMovimento` chama `elevador.proximoDestino()` e o `Elevador`
   repassa à `EstrategiaEscalonamento`. State decide *o que fazer agora*; Strategy decide *para onde ir*.
 - **Consulta a cada andar.** Como o estado pergunta o destino a cada passo, uma chamada que chega no meio do
-  percurso é considerada na hora (cenário 03: o pedido 9, feito em movimento).
+  percurso é considerada na hora (cenário 01: a chamada no 1, feita com o elevador subindo no 2).
 - **Parado com porta aberta por `passosPortaAberta` passos.** `ABRIR` reinicia a espera; `FECHAR` a encerra
   (antecipa a partida). Sem pendências, `FECHAR` é ignorado, então a porta nunca fecha parada (item e).
-- **O painel não desenha a porta.** O `Painel` ignora o evento `PORTA`; a porta é demonstrada pelo comportamento
-  (cenário 02).
+- **A porta aparece fora da caixa.** A caixa do PDF não tem a porta; o `Painel` escreve `Porta: Aberta` ou
+  `Porta: Fechada` a cada evento `PORTA`. No cenário 01 dá para ver a porta fechar antes de cada partida,
+  abrir em cada chegada e não abrir no extremo do SCAN.
 - **`EmEmergencia`** (Igor) usa o mesmo mecanismo: cancela as requisições, recusa novas (`aceitarRequisicao`
   devolve `false`) e volta a `Parado` quando o alarme normaliza. Ver `adapter.md`.
 

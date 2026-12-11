@@ -46,9 +46,10 @@ Os três algoritmos, com as pendências na ordem de chegada:
 | SSTF | O andar mais próximo; empate: o do sentido atual (parado conta como subir) |
 | SCAN | Vai no sentido atual até o **extremo** antes de inverter; atende as paradas do caminho; ignora o sentido ↑/↓ das chamadas |
 
-## Resultado do cenário-base (cenário 05)
+## Resultado do cenário-base (cenário 02)
 
-Parado no 5, requisições 8, 3↑, 1 e 7↓, nesta ordem:
+Parado no 5, requisições 8, 3↑, 1 e 7↓, nesta ordem. No cenário, os três números aparecem no `ANALISAR`
+(a análise de demanda roda as três estratégias num gêmeo); depois o elevador real percorre o caminho do SSTF:
 
 | Estratégia | Percurso | Pavimentos |
 |---|---|---|
@@ -63,10 +64,11 @@ Parado no 5, requisições 8, 3↑, 1 e 7↓, nesta ordem:
   permite trocar de estratégia no meio do percurso.
 - **Regra de parada.** A estratégia só diz o destino. O elevador para quando `andarAtual == destino` **e** há
   requisição naquele andar. No extremo do SCAN sem requisição, ele inverte sem abrir a porta.
-- **SCAN vai ao extremo.** Parar antes (no último pedido) seria LOOK e daria 10, não 12 (cenário 05).
-- **Troca em execução (item n).** `ESTRATEGIA` com o elevador em movimento vale já na próxima consulta, sem
-  recriar o elevador nem alterar a central. No cenário 06, as requisições 8, 2 e 6 dão 18 pavimentos com FCFS
-  até o fim e 8 quando troca para SSTF após 4 passos.
+- **SCAN vai ao extremo.** Parar antes (no último pedido) seria LOOK e daria 10, não 12 (cenário 02). No cenário 01, uma chamada no 1 feita
+  durante a subida só é atendida depois dos pedidos de cima e do extremo 9 (item l).
+- **Troca em execução (item n).** A troca (`ESTRATEGIA;...` ou `APLICAR_RECOMENDACAO`) vale já na próxima
+  consulta, mesmo com o elevador em movimento, sem recriar o elevador nem alterar a central. No cenário 02,
+  `APLICAR_RECOMENDACAO` troca de SCAN para SSTF e o percurso seguinte já é o do SSTF (10 pavimentos).
 - **State × Strategy.** O estado nunca conhece a estratégia: ele chama `elevador.proximoDestino()`.
 
 ## Exceções

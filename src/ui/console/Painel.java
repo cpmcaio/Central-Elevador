@@ -10,8 +10,9 @@ import domain.elevador.TipoEvento;
 import domain.observer.ElevadorObserver;
 
 /**
- * Observer — ConcreteSubscriber.
+ * Observer — ConcreteSubscriber. Desenha a caixa do PDF (itens i, j):
  * lista de requisições em cima, status e andar embaixo. A caixa cresce se o texto não couber.
+ * A abertura e o fechamento da porta aparecem numa linha separada.
  */
 public class Painel implements ElevadorObserver {
 
@@ -25,12 +26,15 @@ public class Painel implements ElevadorObserver {
 
     @Override
     public void atualizar(SituacaoElevador s) {
-        // Só desenha quando muda o que o PDF pede na caixa (itens i, j): a fila (REQUISICAO),
+        // A porta não faz parte da caixa do PDF: aparece numa linha própria (itens e, g, h, j).
+        if (s.tipo() == TipoEvento.PORTA) {
+            console.exibir("  Porta: " + s.porta().getRotulo());
+            return;
+        }
+        // A caixa só é desenhada quando muda o que o PDF pede nela (itens i, j): a fila (REQUISICAO),
         // o andar (DESLOCAMENTO), a chegada (CHEGADA) ou a emergência (EMERGENCIA).
-        // PORTA, PARTIDA e ESTRATEGIA repetiriam a mesma fila no mesmo andar.
-        if (s.tipo() == TipoEvento.PORTA
-                || s.tipo() == TipoEvento.PARTIDA
-                || s.tipo() == TipoEvento.ESTRATEGIA) {
+        // PARTIDA e ESTRATEGIA repetiriam a mesma fila no mesmo andar.
+        if (s.tipo() == TipoEvento.PARTIDA || s.tipo() == TipoEvento.ESTRATEGIA) {
             return;
         }
         String requisicoes = formatarRequisicoes(s.requisicoes());

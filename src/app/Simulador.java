@@ -37,6 +37,8 @@ import ui.console.Painel;
 public class Simulador {
 
     private static final int LIMITE_ATE_PARAR = 500;
+    /** Pausa entre as partes (com contagem na tela) e a cada andar percorrido. */
+    private static final int SEGUNDOS_DE_PAUSA = 3;
 
     private final Configuracao config;
     private final Console console;
@@ -48,6 +50,7 @@ public class Simulador {
     private ModuloIncendioFabricanteX moduloIncendio;
     private ColetorDeMetricas metricas;
     private ResultadoAnalise recomendado;
+    private boolean primeiraParte = true;
 
     public Simulador(Configuracao config, Console console) {
         this.config = Objects.requireNonNull(config, "config");
@@ -91,6 +94,11 @@ public class Simulador {
     private void aplicar(AcaoCenario a) {
         switch (a.tipo()) {
             case TITULO -> {
+                if (primeiraParte) {
+                    primeiraParte = false;
+                } else {
+                    contagemRegressiva();
+                }
                 console.exibir("");
                 console.exibir("=== " + a.argumentos().get(0) + " ===");
             }
@@ -109,8 +117,9 @@ public class Simulador {
             case FECHAR -> painel(a).pressionarFechar();
             case PASSOS -> {
                 int n = inteiro(a, 0);
+                central(a);
                 for (int i = 0; i < n; i++) {
-                    central(a).passo();
+                    passoComPausa();
                 }
             }
             case ATE_PARAR -> ateParar(a);
@@ -146,7 +155,34 @@ public class Simulador {
             if (passos++ >= LIMITE_ATE_PARAR) {
                 throw new ElevadorException("ATE_PARAR: o elevador não parou em " + LIMITE_ATE_PARAR + " passos");
             }
-            central.passo();
+            passoComPausa();
+        }
+    }
+
+    /** Executa um passo; se o elevador mudou de andar, espera antes do próximo. */
+    private void passoComPausa() {
+        int andarAntes = elevador.getAndarAtual();
+        central.passo();
+        if (elevador.getAndarAtual() != andarAntes) {
+            esperar(SEGUNDOS_DE_PAUSA);
+        }
+    }
+
+    /** Mostra "Próxima parte em 3... 2... 1..." uma linha por segundo. */
+    private void contagemRegressiva() {
+        console.exibir("");
+        for (int segundos = SEGUNDOS_DE_PAUSA; segundos >= 1; segundos--) {
+            console.exibir("  Próxima parte em " + segundos + "...");
+            esperar(1);
+        }
+    }
+
+    private void esperar(int segundos) {
+        try {
+            Thread.sleep(segundos * 1000L);
+        } catch (InterruptedException e) {
+            // Alguém pediu para encerrar: marca a interrupção e segue sem esperar.
+            Thread.currentThread().interrupt();
         }
     }
 

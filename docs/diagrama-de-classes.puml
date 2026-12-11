@@ -57,6 +57,7 @@ package "Simulação e CSV (E1, E2, E3)" as pSim #F2F2F2 {
     - elevador : Elevador
     - analisador : AnalisadorDeDemanda
     - recomendado : ResultadoAnalise
+    - primeiraParte : boolean
     + Simulador(config : Configuracao, console : Console)
     + executar(acoes : List<AcaoCenario>) : void
     - novoElevador() : void

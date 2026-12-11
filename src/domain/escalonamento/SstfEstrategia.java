@@ -18,24 +18,36 @@ public class SstfEstrategia implements EstrategiaEscalonamento {
     @Override
     public Optional<Integer> proximoDestino(int andarAtual, Direcao sentido, int ultimoAndar,
             List<Requisicao> pendentes) {
+        if (pendentes.isEmpty()) {
+            return Optional.empty();
+        }
+
         boolean preferirDescer = sentido == Direcao.DESCER;
-        Integer melhor = null;
+        int melhorAndar = pendentes.get(0).andar();
+
         for (Requisicao r : pendentes) {
-            if (melhor == null || melhorQue(r.andar(), melhor, andarAtual, preferirDescer)) {
-                melhor = r.andar();
+            int andar = r.andar();
+            int distancia = distancia(andar, andarAtual);
+            int melhorDistancia = distancia(melhorAndar, andarAtual);
+
+            if (distancia < melhorDistancia) {
+                melhorAndar = andar;
+            } else if (distancia == melhorDistancia && andar != melhorAndar) {
+                // empate entre um andar acima e um abaixo: fica o do sentido atual
+                boolean andarEstaAbaixo = andar < andarAtual;
+                if (andarEstaAbaixo == preferirDescer) {
+                    melhorAndar = andar;
+                }
             }
         }
-        return Optional.ofNullable(melhor);
+        return Optional.of(melhorAndar);
     }
 
-    private boolean melhorQue(int candidato, int atual, int andarAtual, boolean preferirDescer) {
-        int distCandidato = Math.abs(candidato - andarAtual);
-        int distAtual = Math.abs(atual - andarAtual);
-        if (distCandidato != distAtual) {
-            return distCandidato < distAtual;
+    /** Quantos andares separam os dois andares. */
+    private int distancia(int andarA, int andarB) {
+        if (andarA > andarB) {
+            return andarA - andarB;
         }
-        // mesma distância: só há dois andares possíveis (um acima, um abaixo)
-        boolean candidatoDesce = candidato < andarAtual;
-        return candidatoDesce == preferirDescer && candidato != atual;
+        return andarB - andarA;
     }
 }

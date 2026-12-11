@@ -387,6 +387,7 @@ package "State (d, e, f, g, h, o)" as pState #F3E5F5 {
     + aceitarRequisicao(r : Requisicao) : boolean
     + aoEntrar() : void
     + obterStatus() : StatusElevador
+    - escolherDestino() : int
   }
 }
 
@@ -400,8 +401,9 @@ package "Memento (item p — análise de demanda)" as pMemento #FCE4EC {
     - Snapshot(...)
   }
   class AnalisadorDeDemanda <<Caretaker>> {
-    - estrategias : List<EstrategiaEscalonamento>
     - {static} LIMITE_PASSOS : int
+    - estrategias : List<EstrategiaEscalonamento>
+    - coletor : ColetorDeMetricas
     + AnalisadorDeDemanda(estrategias : List<EstrategiaEscalonamento>)
     + analisar(real : Elevador) : List<ResultadoAnalise>
     + recomendar(r : List<ResultadoAnalise>) : ResultadoAnalise
@@ -425,6 +427,7 @@ package "Adapter (integração com a central de incêndio)" as pAdapter #E0F7FA 
     + ModuloIncendioAdapter(modulo : ModuloIncendioFabricanteX)
     + emAlarme() : boolean
     + andaresAfetados() : Set<Integer>
+    - {static} decodificarZonas(mascara : int) : Set<Integer>
   }
   class ModuloIncendioFabricanteX <<Adaptee · equipamento externo>> {
     + {static} REG_STATUS : int = 40001

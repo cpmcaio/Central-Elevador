@@ -31,7 +31,11 @@ public class EmEmergencia extends ElevadorState {
 
         int andar = elevador.getAndarAtual();
         if (andar != destino) {
-            elevador.moverUmAndar(andar < destino ? Direcao.SUBIR : Direcao.DESCER);
+            if (andar < destino) {
+                elevador.moverUmAndar(Direcao.SUBIR);
+            } else {
+                elevador.moverUmAndar(Direcao.DESCER);
+            }
             if (elevador.getAndarAtual() == destino) {
                 elevador.abrirPortaInterna();
             }

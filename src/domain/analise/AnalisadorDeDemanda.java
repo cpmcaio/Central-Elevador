@@ -64,8 +64,10 @@ public class AnalisadorDeDemanda {
         }
         ResultadoAnalise melhor = r.get(0);
         for (ResultadoAnalise atual : r) {
-            if (atual.pavimentos() < melhor.pavimentos()
-                    || atual.pavimentos() == melhor.pavimentos() && atual.paradas() < melhor.paradas()) {
+            boolean menosPavimentos = atual.pavimentos() < melhor.pavimentos();
+            boolean empateComMenosParadas = atual.pavimentos() == melhor.pavimentos()
+                    && atual.paradas() < melhor.paradas();
+            if (menosPavimentos || empateComMenosParadas) {
                 melhor = atual;
             }
         }

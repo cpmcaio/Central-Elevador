@@ -35,8 +35,10 @@ public class ModuloIncendioAdapter implements SensorDeEmergencia {
 
     private static Set<Integer> decodificarZonas(int mascara) {
         Set<Integer> andares = new HashSet<>();
-        for (int andar = 0; andar < Integer.SIZE; andar++) {
-            if ((mascara >>> andar & 1) == 1) {
+        // Um int tem 32 bits, então a máscara representa no máximo os andares 0 a 31.
+        for (int andar = 0; andar < 32; andar++) {
+            int bitDoAndar = 1 << andar;       // andar 6 → 1000000 em binário
+            if ((mascara & bitDoAndar) != 0) { // esse bit está ligado na máscara?
                 andares.add(andar);
             }
         }

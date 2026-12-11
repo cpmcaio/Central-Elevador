@@ -8,6 +8,7 @@ PASSOS;4
 ALARME;6
 PASSOS;1
 # chamada durante a emergência: recusada
+# o painel continua sem requisições: o 9 não entrou na fila
 CABINE;9
 PASSOS;8
 # análise de demanda é impossível em emergência

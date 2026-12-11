@@ -1,2 +1,23 @@
 # RESPONSÁVEL: Caio — Strategy (item n)
-TITULO;Item n — troca de algoritmo em execução (TODO Caio)
+# Mesmas requisições (8, 2, 6, nessa ordem) nos dois blocos. A diferença é trocar a estratégia no meio do
+# percurso, sem recriar o elevador e sem alterar a central.
+TITULO;Item n — troca de algoritmo em execução (A: FCFS o tempo todo, B: troca para SSTF em movimento)
+NOVO_ELEVADOR
+ESTRATEGIA;FCFS
+CABINE;8
+CABINE;2
+CABINE;6
+# A: FCFS passa pelo 2 e pelo 6 sem parar, vai ao 8 e só então volta: 0→8→2→6 = 8+6+4 = 18
+ATE_PARAR
+METRICAS
+NOVO_ELEVADOR
+ESTRATEGIA;FCFS
+CABINE;8
+CABINE;2
+CABINE;6
+# B: 4 passos com FCFS (espera, partida, andares 1 e 2) e o elevador está em movimento
+PASSOS;4
+# trocada a estratégia em execução, a próxima consulta já usa SSTF: para no 2 e depois vai ao 6 e ao 8 → 8
+ESTRATEGIA;SSTF
+ATE_PARAR
+METRICAS

@@ -3,7 +3,6 @@ package domain.escalonamento;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 
 import domain.excecao.ConfiguracaoInvalidaException;
@@ -28,11 +27,16 @@ public final class Estrategias {
     }
 
     private static void registrar(EstrategiaEscalonamento e) {
-        TODAS.put(e.nome().toUpperCase(Locale.ROOT), e);
+        TODAS.put(e.nome(), e);
     }
 
+    /** @throws ConfiguracaoInvalidaException se o nome não corresponder a nenhuma estratégia registrada */
     public static EstrategiaEscalonamento porNome(String nome) {
-        String chave = nome == null ? "" : nome.trim().toUpperCase(Locale.ROOT);
+        String chave = "";
+        if (nome != null) {
+            chave = nome.trim().toUpperCase();
+        }
+
         EstrategiaEscalonamento e = TODAS.get(chave);
         if (e == null) {
             throw new ConfiguracaoInvalidaException(
@@ -41,7 +45,7 @@ public final class Estrategias {
         return e;
     }
 
-    /** Estratégias registradas, na ordem de registro, indexadas pelo nome em maiúsculas. */
+    /** Estratégias registradas, na ordem de registro, indexadas pelo nome. */
     public static Map<String, EstrategiaEscalonamento> todas() {
         return Collections.unmodifiableMap(TODAS);
     }

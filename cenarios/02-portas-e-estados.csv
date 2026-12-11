@@ -1,2 +1,25 @@
 # RESPONSÁVEL: Luís — State (itens d, e, f, g, h, o)
-TITULO;Itens d, e, f, g, h, o — portas e estados (TODO Luís)
+# A porta não é desenhada no painel (o Painel ignora o evento PORTA). Ela é provada pelo comportamento:
+# parado ⇒ porta aberta (só aí ABRIR/FECHAR valem); em movimento ⇒ porta fechada (ABRIR/FECHAR são ignorados).
+TITULO;Itens d, e, f, g, h, o — portas e estados
+NOVO_ELEVADOR
+# d, e: o elevador nasce parado no 0 com a porta aberta. Sem pendências, FECHAR é ignorado:
+# a porta nunca fecha com o elevador parado. Nada é impresso porque nada mudou.
+FECHAR
+PASSOS;3
+# um pedido faz o painel mostrar a fila "2" com "Atual [0]" (parado, porta aberta)
+CABINE;2
+# ABRIR reinicia a espera da porta (passosPortaAberta = 1): o passo seguinte ainda não parte
+ABRIR
+PASSOS;1
+# FECHAR antecipa a partida: o próximo passo já mostra "Subindo [0]" (f: partiu com a porta fechada)
+FECHAR
+PASSOS;1
+# g: em movimento ABRIR e FECHAR são ignorados e o painel segue progressivo: Subindo [1], Subindo [2]
+ABRIR
+PASSOS;1
+FECHAR
+# h: ao chegar ao 2 a porta abre, a fila esvazia e o painel mostra "Atual [2]"
+ATE_PARAR
+# o: sem pendências fica parado onde está (andar 2); passos extras não imprimem nada
+PASSOS;3
